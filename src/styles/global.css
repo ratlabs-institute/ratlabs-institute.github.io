@@ -5,13 +5,17 @@
   --tracking-body: normal;
   --tracking-label: 0.08em;
 
+  /* Colours: Sanzo Wada's combination no. 109, pale lemon yellow (#FFEFAE) and blackish olive (#42533E).
+     Light: olive ink on lemon paper softened towards torinoko-iro (eggshell paper). Dark: lemon on deep olive. */
   color-scheme: light;
-  --background: #f3f1ec;
-  --surface: #e8e6e1;
-  --text: #202020;
-  --muted: #6b6a66;
-  --border: #d3d0c9;
-  --hover: #e9e7e2;
+  --background: #fbf1cf;
+  --surface: #f2e6bf;
+  --text: #42533e;
+  --muted: #5b6552;
+  --border: #e2d6b0;
+  --hover: #f5ebc6;
+  /* The lighter half of a two-tone name, such as "Institute" in RatLabs Institute. */
+  --name-soft: #848c72;
   --maximum-width: 1760px;
   --page-gutter: clamp(1rem, 3.5vw, 5rem);
   --topbar-height: clamp(4.75rem, 5.5vw, 6.5rem);
@@ -21,12 +25,13 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --background: #181818;
-  --surface: #222222;
-  --text: #efeee9;
-  --muted: #aaa9a4;
-  --border: #383836;
-  --hover: #242424;
+  --background: #2b3529;
+  --surface: #333f30;
+  --text: #ffefae;
+  --muted: #cfc79f;
+  --border: #42533e;
+  --hover: #323d2f;
+  --name-soft: #9fa180;
 }
 
 * {
@@ -89,7 +94,7 @@ button {
 }
 
 .brand em {
-  color: var(--muted);
+  color: var(--name-soft);
   font-style: normal;
 }
 
