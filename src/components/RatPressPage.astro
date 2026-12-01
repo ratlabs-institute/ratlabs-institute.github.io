@@ -9,20 +9,15 @@ interface Props {
 }
 
 const { language } = Astro.props;
-const styleGuideUrl = 'https://github.com/ratlabs-institute/ratpress_guide';
 
 const copy = {
   en: {
     kicker: 'Papers',
     introduction: 'RatPress is the hub for papers from our projects.',
-    guideText: 'Papers are typeset with the RatPress LaTeX class.',
-    guideLink: 'Style guide',
   },
   no: {
     kicker: 'Artikler',
     introduction: 'RatPress er samlestedet for artikler fra prosjektene våre.',
-    guideText: 'Artiklene settes med LaTeX-klassen til RatPress.',
-    guideLink: 'Stilguide',
   },
 }[language];
 
@@ -41,11 +36,6 @@ const papers = academicsForLanguage(await getCollection('research'), language)
 
   <section class="papers" aria-label={copy.kicker}>
     <PaperTable papers={papers} language={language} searchable />
-
-    <p class="guide-note">
-      {copy.guideText}{' '}
-      <a href={styleGuideUrl} target="_blank" rel="noreferrer">{copy.guideLink}</a>
-    </p>
   </section>
 </div>
 
@@ -92,21 +82,6 @@ const papers = academicsForLanguage(await getCollection('research'), language)
 
   .papers {
     padding-top: clamp(3rem, 6vw, 5rem);
-  }
-
-  .guide-note {
-    margin: 2rem 0 0;
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
-
-  .guide-note a {
-    color: var(--text);
-    transition: opacity 160ms ease;
-  }
-
-  .guide-note a:hover {
-    opacity: 0.6;
   }
 
   @media (max-width: 850px) {

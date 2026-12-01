@@ -164,12 +164,9 @@ const content = {
       grid-template-columns: 1fr;
     }
 
-    .logo {
-      justify-content: flex-start;
-    }
-
+    /* On small screens the logo sits centred, the same size as on the home page. */
     .logo-image {
-      width: 9rem;
+      width: min(60vw, 16rem);
     }
 
     .facts div {

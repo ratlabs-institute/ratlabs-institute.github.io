@@ -1,6 +1,7 @@
 ---
 language: en
 kind: paper
+type: article
 title: "A Toroidal Formulation of Laplacian Eigenmaps Captures Condition-Dependent Whole-Brain Phase Organisation"
 description: "Von Mises Laplacian eigenmaps for analysing whole-brain phase organisation."
 status: draft

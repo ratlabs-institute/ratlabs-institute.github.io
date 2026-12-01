@@ -7,6 +7,7 @@ import {
   academicDestination,
   academicHref,
   academicText,
+  paperType,
   parentProject,
   type AcademicEntry,
 } from '../../lib/research';
@@ -25,7 +26,7 @@ const copy = {
   en: {
     search: 'Search titles, authors and projects',
     allProjects: 'All projects',
-    columns: { title: 'Title', authors: 'Authors', project: 'Project', year: 'Year', status: 'Status', links: 'Links' },
+    columns: { title: 'Title', authors: 'Authors', project: 'Project', type: 'Type', year: 'Year', status: 'Status', links: 'Links' },
     count: (shown: number) => `${shown} of ${entries.length} ${entries.length === 1 ? 'paper' : 'papers'}`,
     countLabels: ['of', 'paper', 'papers'],
     noMatches: 'No papers match your search.',
@@ -33,7 +34,7 @@ const copy = {
   no: {
     search: 'Søk i titler, forfattere og prosjekter',
     allProjects: 'Alle prosjekter',
-    columns: { title: 'Tittel', authors: 'Forfattere', project: 'Prosjekt', year: 'År', status: 'Status', links: 'Lenker' },
+    columns: { title: 'Tittel', authors: 'Forfattere', project: 'Prosjekt', type: 'Type', year: 'År', status: 'Status', links: 'Lenker' },
     count: (shown: number) => `${shown} av ${entries.length} ${entries.length === 1 ? 'artikkel' : 'artikler'}`,
     countLabels: ['av', 'artikkel', 'artikler'],
     noMatches: 'Ingen artikler passer søket.',
@@ -51,16 +52,17 @@ const papers = entries
       authors,
       project: project?.data.title ?? paper.data.publication ?? '',
       projectHref: project ? academicHref(project) : undefined,
+      type: text.typeLabel[paperType(paper)],
       year: paper.data.year ?? '',
       status: text.statusLabel[paper.data.status],
       pdf: paper.data.pdf,
-      search: [paper.data.title, authors, project?.data.title ?? '', paper.data.year ?? ''].join(' ').toLowerCase(),
+      search: [paper.data.title, authors, project?.data.title ?? '', text.typeLabel[paperType(paper)], paper.data.year ?? ''].join(' ').toLowerCase(),
     };
   })
   .sort((a, b) => b.year.localeCompare(a.year));
 
 const projects = [...new Set(papers.map((paper) => paper.project).filter(Boolean))].sort();
-const columnCount = showProject ? 6 : 5;
+const columnCount = showProject ? 7 : 6;
 ---
 
 <div class:list={['paper-table-block', { 'paper-table-block--no-project': !showProject }]}>
@@ -88,6 +90,7 @@ const columnCount = showProject ? 6 : 5;
       <col class="col-title" />
       <col class="col-authors" />
       {showProject && <col class="col-project" />}
+      <col class="col-type" />
       <col class="col-year" />
       <col class="col-status" />
       <col class="col-links" />
@@ -97,6 +100,7 @@ const columnCount = showProject ? 6 : 5;
         <th scope="col">{copy.columns.title}</th>
         <th scope="col">{copy.columns.authors}</th>
         {showProject && <th scope="col">{copy.columns.project}</th>}
+        <th scope="col">{copy.columns.type}</th>
         <th scope="col">{copy.columns.year}</th>
         <th scope="col">{copy.columns.status}</th>
         <th scope="col"><span class="visually-hidden">{copy.columns.links}</span></th>
@@ -112,6 +116,7 @@ const columnCount = showProject ? 6 : 5;
               {paper.projectHref ? <a class="quiet-link" href={paper.projectHref}>{paper.project}</a> : paper.project}
             </td>
           )}
+          <td data-label={copy.columns.type}>{paper.type}</td>
           <td data-label={copy.columns.year}>{paper.year}</td>
           <td data-label={copy.columns.status}>{paper.status}</td>
           <td class="links-cell">
@@ -266,18 +271,20 @@ const columnCount = showProject ? 6 : 5;
     font-size: 0.9rem;
   }
 
-  .col-title { width: 33%; }
-  .col-authors { width: 22%; }
-  .col-project { width: 13%; }
-  .col-year { width: 9%; }
-  .col-status { width: 10%; }
-  .col-links { width: 13%; }
+  .col-title { width: 31%; }
+  .col-authors { width: 20%; }
+  .col-project { width: 12%; }
+  .col-type { width: 10%; }
+  .col-year { width: 8%; }
+  .col-status { width: 9%; }
+  .col-links { width: 10%; }
 
-  .paper-table-block--no-project .col-title { width: 38%; }
-  .paper-table-block--no-project .col-authors { width: 26%; }
-  .paper-table-block--no-project .col-year { width: 10%; }
-  .paper-table-block--no-project .col-status { width: 12%; }
-  .paper-table-block--no-project .col-links { width: 14%; }
+  .paper-table-block--no-project .col-title { width: 35%; }
+  .paper-table-block--no-project .col-authors { width: 23%; }
+  .paper-table-block--no-project .col-type { width: 11%; }
+  .paper-table-block--no-project .col-year { width: 9%; }
+  .paper-table-block--no-project .col-status { width: 11%; }
+  .paper-table-block--no-project .col-links { width: 11%; }
 
   .paper-table th {
     padding: 0 2rem 0.9rem 0;
@@ -314,7 +321,7 @@ const columnCount = showProject ? 6 : 5;
   .title-cell a {
     color: var(--text);
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+    font-size: clamp(1rem, 1.15vw, 1.0625rem);
     letter-spacing: var(--tracking-heading);
     line-height: 1.3;
   }

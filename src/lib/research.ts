@@ -36,6 +36,12 @@ export const academicText = {
       research: 'Research project',
       paper: 'Paper',
     },
+    type: 'Type',
+    typeLabel: {
+      article: 'Article',
+      review: 'Review',
+      issue: 'Issue',
+    },
     status: 'Status',
     statusLabel: {
       draft: 'Draft',
@@ -74,6 +80,12 @@ export const academicText = {
       research: 'Forskningsprosjekt',
       paper: 'Artikkel',
     },
+    type: 'Type',
+    typeLabel: {
+      article: 'Artikkel',
+      review: 'Oversiktsartikkel',
+      issue: 'Utgave',
+    },
     status: 'Status',
     statusLabel: {
       draft: 'Utkast',
@@ -84,6 +96,11 @@ export const academicText = {
     },
   },
 } as const;
+
+// The kind of publication a paper is; an article unless it says otherwise.
+export function paperType(entry: AcademicEntry) {
+  return entry.data.type ?? 'article';
+}
 
 export function academicSlug(entry: AcademicEntry) {
   return entry.id.split('/').at(-1) ?? entry.id;

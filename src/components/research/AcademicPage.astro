@@ -1,7 +1,7 @@
 ---
 import PaperTable from './PaperTable.astro';
 import type { AcademicEntry, AcademicLanguage } from '../../lib/research';
-import { academicDestination, academicHref, academicText, paperBibtex, paperDateLabel } from '../../lib/research';
+import { academicDestination, academicHref, academicText, paperBibtex, paperDateLabel, paperType } from '../../lib/research';
 
 interface Props {
   entry: AcademicEntry;
@@ -20,10 +20,12 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
 
 <article class="academic-entry-page">
   <header class="entry-heading">
-    <div class="entry-kicker">
-      <span>{text.kind[entry.data.kind]}</span>
-      {isPaper && <span>{text.statusLabel[entry.data.status]}</span>}
-    </div>
+    {/* Projects are labelled above the title; a paper's type and status are listed with its other properties. */}
+    {isResearch && (
+      <div class="entry-kicker">
+        <span>{text.kind[entry.data.kind]}</span>
+      </div>
+    )}
 
     <h1 class:list={{ 'entry-title--paper': isPaper }}>{entry.data.title}</h1>
     {isPaper && entry.data.authors && (
@@ -79,6 +81,13 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
   )}
 
   <section class="entry-details" aria-label={text.about}>
+    {isPaper && (
+      <div class="detail-block">
+        <h2>{text.type}</h2>
+        <p>{text.typeLabel[paperType(entry)]}</p>
+      </div>
+    )}
+
     <div class="detail-block">
       <h2>{text.association}</h2>
       {entry.data.associations.map((association) => (
@@ -209,8 +218,10 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
     line-height: 1.65;
   }
 
+  /* A paper has no label row above its title, so the title takes that row's space from the top bar. */
   .entry-heading h1.entry-title--paper {
     max-width: 32ch;
+    margin-top: clamp(4rem, 8vw, 8rem);
     font-size: clamp(1.9rem, 3.2vw, 3rem);
     letter-spacing: var(--tracking-heading);
     line-height: 1.12;

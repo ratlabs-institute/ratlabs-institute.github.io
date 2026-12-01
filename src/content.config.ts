@@ -15,6 +15,8 @@ const research = defineCollection({
     order: z.number().default(0),
     translationKey: z.string(),
     status: z.enum(['draft', 'preprint', 'current', 'completed', 'published']),
+    // What kind of publication a paper is in RatPress; more kinds can be added here.
+    type: z.enum(['article', 'review', 'issue']).optional(),
     role: z.string().optional(),
     associations: z.array(z.object({
       organization: z.string(),
