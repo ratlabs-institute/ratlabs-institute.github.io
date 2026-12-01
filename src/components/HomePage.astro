@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import type { Language } from '../lib/i18n';
-import { academicHref, academicsForLanguage, paperDateLabel } from '../lib/research';
+import { academicHref, academicsForLanguage } from '../lib/research';
 
 interface Props {
   language: Language;
@@ -104,7 +104,6 @@ const papers = entries.filter((entry) => entry.data.kind === 'paper');
               <a href={academicHref(paper)}>
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 <strong>{paper.data.title}</strong>
-                <small>{paperDateLabel(paper, language)}</small>
               </a>
             </li>
           ))}
@@ -358,11 +357,6 @@ const papers = entries.filter((entry) => entry.data.kind === 'paper');
     display: block;
   }
 
-  .hub-links small {
-    grid-column: 2;
-    color: var(--muted);
-    font-size: 0.75rem;
-  }
 
   .home-contact {
     display: grid;

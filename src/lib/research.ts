@@ -30,6 +30,8 @@ export const academicText = {
     authors: 'Authors',
     downloadPdf: 'Download PDF',
     openPdf: 'Open in new tab',
+    code: 'Code',
+    goTo: 'Go to',
     kind: {
       research: 'Research project',
       paper: 'Paper',
@@ -66,6 +68,8 @@ export const academicText = {
     authors: 'Forfattere',
     downloadPdf: 'Last ned PDF',
     openPdf: 'Åpne i ny fane',
+    code: 'Kode',
+    goTo: 'Gå til',
     kind: {
       research: 'Forskningsprosjekt',
       paper: 'Artikkel',
@@ -116,14 +120,15 @@ export function academicDestination(entry: AcademicEntry) {
 
 // A BibTeX entry for a paper, pointing to its page on this site.
 export function paperBibtex(paper: AcademicEntry, site: URL | undefined) {
-  const { title, authors = [], year, status } = paper.data;
+  const { title, authors = [], year, status, citeKey } = paper.data;
   const lastName = (name: string) => name.trim().split(/\s+/).at(-1) ?? name;
   const bibAuthor = (name: string) => {
     const parts = name.trim().split(/\s+/);
     return parts.length > 1 ? `${parts.at(-1)}, ${parts.slice(0, -1).join(' ')}` : name;
   };
   const firstWord = title.split(/\s+/).find((word) => !['a', 'an', 'the', 'on', 'of'].includes(word.toLowerCase())) ?? 'paper';
-  const key = `${lastName(authors[0] ?? 'ratpress')}${year ?? ''}${firstWord}`
+  // A paper can set its own citation key; otherwise it is built from author, year and title.
+  const key = citeKey ?? `${lastName(authors[0] ?? 'ratpress')}${year ?? ''}${firstWord}`
     .normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
   const url = site ? new URL(academicHref(paper), site).href : academicHref(paper);
   const fields = [

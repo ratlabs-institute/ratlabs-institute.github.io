@@ -12,7 +12,9 @@ authors:
   - "Marat Akhmadejev"
   - "Renate Grüner"
 year: "2026"
+citeKey: akhmadejev2026vmle
 pdf: /downloads/papers/vmle-whole-brain-phase-organisation.pdf
+code: https://github.com/ratlabs-institute/vmle-whole-brain-phase-organisation
 associations:
   - organization: "University of Bergen"
     detail: "Department of Physics and Technology"

@@ -26,6 +26,8 @@ const research = defineCollection({
     year: z.string().optional(),
     externalUrl: z.string().optional(),
     pdf: z.string().optional(),
+    code: z.string().optional(),
+    citeKey: z.string().optional(),
     relatedProject: z.string().optional(),
     cover: z.string().optional(),
     coverDark: z.string().optional(),
