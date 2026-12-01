@@ -3,9 +3,9 @@ import { getCollection } from 'astro:content';
 import type { Language } from '../lib/i18n';
 import {
   academicDestination,
+  academicHref,
   academicsForLanguage,
   academicText,
-  paperDateLabel,
   parentProject,
 } from '../lib/research';
 
@@ -15,72 +15,56 @@ interface Props {
 
 const { language } = Astro.props;
 const text = academicText[language];
+const styleGuideUrl = 'https://github.com/ratlabs-institute/ratpress_guide';
 
 const copy = {
   en: {
-    kicker: 'Journal of RatLabs Institute',
-    introduction: 'RatPress is the journal of RatLabs Institute. Every paper from the institute’s projects is published here, typeset in one shared style.',
-    publications: 'Publications',
-    styleGuide: 'Style guide',
-    styleIntroduction: 'Papers in RatPress are written in LaTeX with the ratpress class, built on KOMA-Script. Every visual choice is a variable in one settings file, so changing a variable restyles the whole document.',
-    principles: [
-      ['Typography', 'A Georgia-style serif in regular weight for text and headings, Inter for labels, and a warm monochrome palette.'],
-      ['Two editions', 'A one-sided digital edition, and a two-sided print edition with a binding offset.'],
-      ['Text', 'Paragraphs are separated by a space and not indented. No paragraph leaves a single line at the top or bottom of a page.'],
-      ['Figures and tables', 'Captions start with a short bold sentence saying what the figure shows. A figure never interrupts a paragraph and never moves into the next section.'],
-      ['Mathematics', 'Theorems, definitions and remarks each have their own style and numbering, with maths fonts matched to the text.'],
-    ],
-    usage: 'Usage',
-    downloads: 'Downloads',
-    kit: 'Style kit',
-    kitDescription: 'Class, settings, guide and an example paper (.zip)',
-    example: 'Example paper',
-    exampleDescription: 'Every feature of the style, typeset (.pdf)',
-    source: 'Source on GitHub',
-    sourceDescription: 'The style guide repository, ratlabs-institute/ratpress_guide',
+    kicker: 'Papers',
+    introduction: 'RatPress is the hub for papers from our projects, all typeset in one shared style.',
+    search: 'Search titles, authors and projects',
+    allProjects: 'All projects',
+    project: 'Project',
+    columns: { title: 'Title', authors: 'Authors', project: 'Project', year: 'Year', status: 'Status', pdf: 'PDF' },
+    count: (shown: number, total: number) => `${shown} of ${total} ${total === 1 ? 'paper' : 'papers'}`,
+    noMatches: 'No papers match your search.',
+    guideText: 'Papers are typeset with the RatPress LaTeX class.',
+    guideLink: 'Style guide',
   },
   no: {
-    kicker: 'Tidsskriftet til RatLabs Institute',
-    introduction: 'RatPress er tidsskriftet til RatLabs Institute. Alle artikler fra instituttets prosjekter publiseres her, satt i én felles stil.',
-    publications: 'Publikasjoner',
-    styleGuide: 'Stilguide',
-    styleIntroduction: 'Artikler i RatPress skrives i LaTeX med ratpress-klassen, bygget på KOMA-Script. Alle visuelle valg er variabler i én innstillingsfil, slik at én endret variabel endrer stilen i hele dokumentet.',
-    principles: [
-      ['Typografi', 'En Georgia-lignende antikva i normal vekt for tekst og overskrifter, Inter for etiketter, og en varm monokrom fargepalett.'],
-      ['To utgaver', 'En ensidig digital utgave, og en tosidig trykkutgave med innbindingsmarg.'],
-      ['Tekst', 'Avsnitt skilles med luft og rykkes ikke inn. Ingen avsnitt etterlater én enkelt linje øverst eller nederst på en side.'],
-      ['Figurer og tabeller', 'Figurtekster starter med en kort setning i fet skrift som sier hva figuren viser. En figur avbryter aldri et avsnitt og flyttes aldri inn i neste seksjon.'],
-      ['Matematikk', 'Teoremer, definisjoner og merknader har hver sin stil og nummerering, med matematikkfonter tilpasset teksten.'],
-    ],
-    usage: 'Bruk',
-    downloads: 'Nedlastinger',
-    kit: 'Stilpakke',
-    kitDescription: 'Klasse, innstillinger, veiledning og en eksempelartikkel (.zip)',
-    example: 'Eksempelartikkel',
-    exampleDescription: 'Alle delene av stilen, ferdig satt (.pdf)',
-    source: 'Kildekode på GitHub',
-    sourceDescription: 'Repositoriet for stilguiden, ratlabs-institute/ratpress_guide',
+    kicker: 'Artikler',
+    introduction: 'RatPress er samlestedet for artikler fra prosjektene våre, alle satt i én felles stil.',
+    search: 'Søk i titler, forfattere og prosjekter',
+    allProjects: 'Alle prosjekter',
+    project: 'Prosjekt',
+    columns: { title: 'Tittel', authors: 'Forfattere', project: 'Prosjekt', year: 'År', status: 'Status', pdf: 'PDF' },
+    count: (shown: number, total: number) => `${shown} av ${total} ${total === 1 ? 'artikkel' : 'artikler'}`,
+    noMatches: 'Ingen artikler passer søket.',
+    guideText: 'Artiklene settes med LaTeX-klassen til RatPress.',
+    guideLink: 'Stilguide',
   },
 }[language];
 
 const allEntries = await getCollection('research');
-const papers = academicsForLanguage(allEntries, language).filter((entry) => entry.data.kind === 'paper');
+const papers = academicsForLanguage(allEntries, language)
+  .filter((entry) => entry.data.kind === 'paper')
+  .map((paper) => {
+    const project = parentProject(paper, allEntries);
+    const authors = paper.data.authors?.join(', ') ?? '';
+    return {
+      title: paper.data.title,
+      href: academicDestination(paper),
+      authors,
+      project: project?.data.title ?? paper.data.publication ?? '',
+      projectHref: project ? academicHref(project) : undefined,
+      year: paper.data.year ?? '',
+      status: text.statusLabel[paper.data.status],
+      pdf: paper.data.pdf,
+      search: [paper.data.title, authors, project?.data.title ?? '', paper.data.year ?? ''].join(' ').toLowerCase(),
+    };
+  })
+  .sort((a, b) => b.year.localeCompare(a.year));
 
-const usage = String.raw`\documentclass{ratpress}          % digital: one-sided
-\documentclass[print]{ratpress}   % print: two-sided
-
-\rpset{font}{charter}             % change any variable
-\kicker{Preprint \textperiodcentered{} 2026}
-\title{...}
-\author{...}
-\affiliation{...}
-\keywords{...}`;
-
-const downloads = [
-  { href: '/downloads/ratpress/ratpress-style-kit.zip', title: copy.kit, description: copy.kitDescription },
-  { href: '/downloads/ratpress/ratpress-example.pdf', title: copy.example, description: copy.exampleDescription },
-  { href: 'https://github.com/ratlabs-institute/ratpress_guide', title: copy.source, description: copy.sourceDescription },
-];
+const projects = [...new Set(papers.map((paper) => paper.project).filter(Boolean))].sort();
 ---
 
 <div class="ratpress-page">
@@ -92,91 +76,106 @@ const downloads = [
     <p>{copy.introduction}</p>
   </header>
 
-  <section class="ratpress-section" aria-labelledby="publications-heading">
-    <div class="section-heading">
-      <h2 id="publications-heading">{copy.publications}</h2>
-      <span>{String(papers.length).padStart(2, '0')}</span>
+  <section class="papers" aria-label={copy.kicker}>
+    <div class="toolbar">
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.5 4.5"></path>
+        </svg>
+        <input id="paper-search" type="search" placeholder={copy.search} aria-label={copy.search} autocomplete="off" />
+      </label>
+
+      <select id="paper-project" aria-label={copy.project}>
+        <option value="">{copy.allProjects}</option>
+        {projects.map((project) => <option value={project}>{project}</option>)}
+      </select>
+
+      <span id="paper-count" class="count" aria-live="polite">{copy.count(papers.length, papers.length)}</span>
     </div>
 
-    {papers.length > 0
-      ? (
-        <ol class="paper-list">
-          {papers.map((paper) => {
-            const href = academicDestination(paper);
-            const isExternal = href.startsWith('http');
-
-            return (
-              <li>
-                <a href={href} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noreferrer' : undefined}>
-                  <div>
-                    <span>{paper.data.authors?.join(', ')}</span>
-                    <h3>{paper.data.title}</h3>
-                    <p>{parentProject(paper, allEntries)?.data.title ?? paper.data.publication}</p>
-                  </div>
-                  <span>{paperDateLabel(paper, language)}</span>
+    <table class="paper-table">
+      <colgroup>
+        <col class="col-title" />
+        <col class="col-authors" />
+        <col class="col-project" />
+        <col class="col-year" />
+        <col class="col-status" />
+        <col class="col-pdf" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">{copy.columns.title}</th>
+          <th scope="col">{copy.columns.authors}</th>
+          <th scope="col">{copy.columns.project}</th>
+          <th scope="col">{copy.columns.year}</th>
+          <th scope="col">{copy.columns.status}</th>
+          <th scope="col"><span class="visually-hidden">{copy.columns.pdf}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {papers.map((paper) => (
+          <tr data-search={paper.search} data-project={paper.project}>
+            <td class="title-cell"><a href={paper.href}>{paper.title}</a></td>
+            <td data-label={copy.columns.authors}>{paper.authors}</td>
+            <td data-label={copy.columns.project}>
+              {paper.projectHref ? <a class="quiet-link" href={paper.projectHref}>{paper.project}</a> : paper.project}
+            </td>
+            <td data-label={copy.columns.year}>{paper.year}</td>
+            <td data-label={copy.columns.status}>{paper.status}</td>
+            <td class="pdf-cell">
+              {paper.pdf && (
+                <a class="pdf-link" href={paper.pdf} target="_blank" rel="noreferrer" aria-label={`${copy.columns.pdf}: ${paper.title}`}>
+                  PDF
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12h14M14 7l5 5-5 5"></path>
+                    <path d="M7 17 17 7M8 7h9v9"></path>
                   </svg>
                 </a>
-              </li>
-            );
-          })}
-        </ol>
-      )
-      : <p class="empty-papers">{text.noPapers}</p>}
-  </section>
+              )}
+            </td>
+          </tr>
+        ))}
+        <tr class="no-matches" hidden>
+          <td colspan="6">{copy.noMatches}</td>
+        </tr>
+      </tbody>
+    </table>
 
-  <section class="ratpress-section style-guide" id="style-guide" aria-labelledby="style-guide-heading">
-    <div class="section-heading">
-      <h2 id="style-guide-heading">{copy.styleGuide}</h2>
-    </div>
-
-    <div class="style-grid">
-      <div>
-        <p class="style-introduction">{copy.styleIntroduction}</p>
-
-        <dl class="principles">
-          {copy.principles.map(([title, description]) => (
-            <div>
-              <dt>{title}</dt>
-              <dd>{description}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <aside>
-        <h3>{copy.usage}</h3>
-        <pre><code>{usage}</code></pre>
-
-        <h3>{copy.downloads}</h3>
-        <ul class="downloads">
-          {downloads.map((item) => {
-            const isExternal = item.href.startsWith('http');
-            return (
-            <li>
-              <a
-                href={item.href}
-                download={isExternal ? undefined : true}
-                target={isExternal ? '_blank' : undefined}
-                rel={isExternal ? 'noreferrer' : undefined}
-              >
-                <div>
-                  <strong>{item.title}</strong>
-                  <span>{item.description}</span>
-                </div>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={isExternal ? 'M14 5h5v5M19 5l-8 8M10 5H5v14h14v-5' : 'M12 4v11M7 10l5 5 5-5M5 20h14'}></path>
-                </svg>
-              </a>
-            </li>
-            );
-          })}
-        </ul>
-      </aside>
-    </div>
+    <p class="guide-note">
+      {copy.guideText}{' '}
+      <a href={styleGuideUrl} target="_blank" rel="noreferrer">{copy.guideLink}</a>
+    </p>
   </section>
 </div>
+
+<script define:vars={{ countLabels: { en: ['of', 'paper', 'papers'], no: ['av', 'artikkel', 'artikler'] }[language] }}>
+  const search = document.getElementById('paper-search');
+  const projectSelect = document.getElementById('paper-project');
+  const count = document.getElementById('paper-count');
+  const rows = [...document.querySelectorAll('.paper-table tbody tr[data-search]')];
+  const noMatches = document.querySelector('.paper-table .no-matches');
+
+  function filter() {
+    const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const project = projectSelect.value;
+    let shown = 0;
+
+    for (const row of rows) {
+      const matches =
+        terms.every((term) => row.dataset.search.includes(term)) &&
+        (!project || row.dataset.project === project);
+      row.hidden = !matches;
+      if (matches) shown += 1;
+    }
+
+    const [of, one, many] = countLabels;
+    count.textContent = `${shown} ${of} ${rows.length} ${rows.length === 1 ? one : many}`;
+    noMatches.hidden = shown > 0;
+  }
+
+  search.addEventListener('input', filter);
+  projectSelect.addEventListener('change', filter);
+</script>
 
 <style>
   .ratpress-page {
@@ -186,7 +185,7 @@ const downloads = [
   }
 
   .ratpress-heading {
-    min-height: clamp(22rem, 48svh, 36rem);
+    min-height: clamp(18rem, 40svh, 30rem);
     display: grid;
     grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
     gap: clamp(2rem, 7vw, 8rem);
@@ -194,8 +193,7 @@ const downloads = [
     border-bottom: 1px solid var(--border);
   }
 
-  .ratpress-heading span,
-  .section-heading h2 {
+  .ratpress-heading span {
     color: var(--muted);
     font-size: 0.78rem;
     font-weight: 600;
@@ -220,203 +218,260 @@ const downloads = [
     line-height: 1.55;
   }
 
-  .ratpress-section {
-    padding-top: clamp(4rem, 8vw, 8rem);
+  .papers {
+    padding-top: clamp(3rem, 6vw, 5rem);
   }
 
-  .style-guide {
-    margin-top: clamp(4rem, 8vw, 8rem);
-    border-top: 1px solid var(--border);
-    scroll-margin-top: 1rem;
-  }
-
-  .section-heading {
+  .toolbar {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 2rem;
-    margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
-  }
-
-  .section-heading h2 {
-    margin: 0;
-  }
-
-  .section-heading > span {
-    color: var(--muted);
-    font-size: 0.75rem;
-  }
-
-  .paper-list,
-  .downloads {
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--border);
-    list-style: none;
-  }
-
-  .paper-list li,
-  .downloads li {
-    border-bottom: 1px solid var(--border);
-  }
-
-  .paper-list a {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: clamp(1.5rem, 4vw, 4rem);
+    flex-wrap: wrap;
     align-items: center;
-    padding: 2rem 0;
+    gap: 1rem 1.5rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
   }
 
-  .paper-list span,
-  .paper-list p {
-    color: var(--muted);
-    font-size: 0.78rem;
+  .search {
+    flex: 1 1 22rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--border);
+    background: var(--background);
+    transition: border-color 160ms ease;
   }
 
-  .paper-list h3 {
-    margin: 0.5rem 0 0;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(1.15rem, 1.6vw, 1.5rem);
-    font-weight: 400;
-    letter-spacing: -0.035em;
-    line-height: 1.1;
+  .search:focus-within {
+    border-color: var(--text);
   }
 
-  .paper-list p {
-    margin: 0.45rem 0 0;
-  }
-
-  svg {
-    width: 1.1rem;
-    height: 1.1rem;
+  .search svg,
+  .pdf-link svg {
     flex-shrink: 0;
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.6;
+  }
+
+  .search svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--muted);
+  }
+
+  .search input,
+  select {
+    min-height: 2.9rem;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.92rem;
+  }
+
+  .search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+  }
+
+  .search input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  .search input::placeholder {
+    color: var(--muted);
+  }
+
+  select {
+    padding: 0 2.25rem 0 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--background)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6a66' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")
+      no-repeat right 0.75rem center / 1rem;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  select:focus-visible {
+    outline: 0;
+    border-color: var(--text);
+  }
+
+  .count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .paper-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  /* The title gets a fixed share; the other columns fit their content, so the gaps between columns are equal. */
+  .col-title { width: 34%; }
+
+  .paper-table th:not(:first-child):not(:last-child),
+  .paper-table td:not(.title-cell):not(.pdf-cell) {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  .paper-table th {
+    padding: 0 3rem 0.9rem 0;
+    border-bottom: 1px solid var(--text);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .paper-table td {
+    padding: 1.4rem 3rem 1.4rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: baseline;
+  }
+
+  .paper-table tbody tr[data-search] {
+    transition: background 160ms ease;
+  }
+
+  .paper-table tbody tr[data-search]:hover {
+    background: var(--hover);
+  }
+
+  .title-cell a {
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+
+  .title-cell a:hover,
+  .quiet-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+
+  .pdf-cell {
+    text-align: right;
+    padding-right: 0 !important;
+  }
+
+  .pdf-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--text);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .pdf-link svg {
+    width: 0.9rem;
+    height: 0.9rem;
     transition: transform 180ms ease;
   }
 
-  .paper-list a:hover svg {
-    transform: translateX(0.3rem);
+  .pdf-link:hover svg {
+    transform: translate(0.1rem, -0.1rem);
   }
 
-  .downloads a:hover svg {
-    transform: translateY(0.15rem);
-  }
-
-  .empty-papers {
-    margin: 0;
-    padding: clamp(3rem, 6vw, 6rem) 0;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    color: var(--muted);
+  .no-matches td {
+    padding: 2.5rem 0;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(1.5rem, 2.8vw, 2.8rem);
-    letter-spacing: -0.03em;
+    font-size: 1.2rem;
   }
 
-  .style-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: clamp(3rem, 7vw, 8rem);
-  }
-
-  .style-introduction {
-    max-width: 40rem;
-    margin: 0 0 clamp(2.5rem, 5vw, 4rem);
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(1.3rem, 2vw, 1.9rem);
-    letter-spacing: -0.03em;
-    line-height: 1.35;
-  }
-
-  .principles {
-    margin: 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .principles div {
-    display: grid;
-    grid-template-columns: minmax(9rem, 0.35fr) minmax(0, 1fr);
-    gap: 1.5rem;
-    padding: 1.4rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .principles dt {
-    font-size: 0.92rem;
-    font-weight: 600;
-  }
-
-  .principles dd {
-    margin: 0;
+  .guide-note {
+    margin: 2rem 0 0;
     color: var(--muted);
-    font-size: 0.92rem;
+    font-size: 0.85rem;
   }
 
-  aside h3 {
-    margin: 0 0 1.25rem;
-    color: var(--muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .guide-note a {
+    border-bottom: 1px solid currentColor;
+    color: var(--text);
   }
 
-  pre {
-    margin: 0 0 clamp(2.5rem, 5vw, 4rem);
-    padding: 1.5rem;
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    font-size: 0.8rem;
-    line-height: 1.7;
-  }
-
-  .downloads a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1.5rem;
-    padding: 1.4rem 0;
-  }
-
-  .downloads strong {
-    display: block;
-    font-size: 0.92rem;
-    font-weight: 600;
-  }
-
-  .downloads span {
-    color: var(--muted);
-    font-size: 0.8rem;
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   @media (max-width: 850px) {
-    .ratpress-heading,
-    .style-grid {
-      grid-template-columns: 1fr;
-    }
-
     .ratpress-heading {
+      min-height: auto;
+      grid-template-columns: 1fr;
       gap: 2rem;
-      align-content: center;
+      padding: 4rem 0 3rem;
     }
 
-    .paper-list a {
-      grid-template-columns: minmax(0, 1fr) auto;
+    .count {
+      margin-left: 0;
     }
 
-    .paper-list a > span {
+    /* On narrow screens each paper becomes a stacked card. */
+    .paper-table thead {
       display: none;
     }
 
-    .principles div {
-      grid-template-columns: 1fr;
-      gap: 0.4rem;
+    .paper-table,
+    .paper-table tbody,
+    .paper-table tr,
+    .paper-table td {
+      display: block;
+      width: auto;
+    }
+
+    .paper-table tr[data-search] {
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .paper-table tr[hidden] {
+      display: none;
+    }
+
+    .paper-table td {
+      padding: 0.2rem 0;
+      border: 0;
+    }
+
+    .paper-table td[data-label]::before {
+      content: attr(data-label);
+      display: inline-block;
+      min-width: 6.5rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .title-cell {
+      margin-bottom: 0.75rem;
+    }
+
+    .pdf-cell {
+      margin-top: 0.75rem;
+      text-align: left;
     }
   }
 </style>

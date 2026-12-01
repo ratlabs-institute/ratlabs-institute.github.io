@@ -1,8 +1,12 @@
 ---
 import '../styles/global.css';
 
+import { getCollection } from 'astro:content';
 import { otherLanguage as getOtherLanguage, type Language } from '../lib/i18n';
-type Page = 'home' | 'projects' | 'ratpress' | 'about';
+import { academicHref, academicSlug, academicsForLanguage } from '../lib/research';
+
+// 'home', 'ratpress', 'about', or a project's slug.
+type Page = string;
 
 interface Props {
   language: Language;
@@ -15,27 +19,24 @@ interface Props {
 const { language, page, title, description, alternateLanguageUrl } = Astro.props;
 
 const defaultDescriptions: Record<Language, string> = {
-  en: 'RatLabs Institute, the academic research branch of RatLabs, and home of the RatPress journal.',
-  no: 'RatLabs Institute, den akademiske forskningsgrenen av RatLabs, og hjemmet til tidsskriftet RatPress.',
+  en: 'RatLabs Institute, the research division of the RatLabs group.',
+  no: 'RatLabs Institute, forskningsavdelingen i RatLabs-gruppen.',
 };
 const pageDescription = description ?? defaultDescriptions[language];
 const pageUrl = new URL(Astro.url.pathname, Astro.site);
 const previewImage = new URL('/images/og-image.jpg', Astro.site);
 
-const routes: Record<Page, Record<Language, string>> = {
-  home: { en: '/en/', no: '/no/' },
-  projects: { en: '/en/projects/', no: '/no/projects/' },
-  ratpress: { en: '/en/ratpress/', no: '/no/ratpress/' },
-  about: { en: '/en/about/', no: '/no/about/' },
-};
-
-const labels: Record<Language, Record<Page, string>> = {
-  en: { home: 'Home', projects: 'Projects', ratpress: 'RatPress', about: 'About' },
-  no: { home: 'Hjem', projects: 'Prosjekter', ratpress: 'RatPress', about: 'Om' },
-};
-
-// The logo links home, so the menu lists the other pages.
-const pages: Page[] = ['projects', 'ratpress', 'about'];
+// The menu lists Home, each project, then RatPress and About.
+const projects = academicsForLanguage(await getCollection('research'), language)
+  .filter((entry) => entry.data.kind === 'research');
+const menu = [
+  { page: 'home', label: language === 'no' ? 'Hjem' : 'Home', href: `/${language}/` },
+  ...projects.map((entry) => ({ page: academicSlug(entry), label: entry.data.title, href: academicHref(entry) })),
+  { page: 'ratpress', label: 'RatPress', href: `/${language}/ratpress/` },
+  { page: 'about', label: language === 'no' ? 'Om' : 'About', href: `/${language}/about/` },
+];
+const homeHref = `/${language}/`;
+const year = new Date().getFullYear();
 const themeLabels = language === 'no'
   ? { light: 'Bytt til lyst tema', dark: 'Bytt til mørkt tema' }
   : { light: 'Switch to light theme', dark: 'Switch to dark theme' };
@@ -84,25 +85,21 @@ const otherLanguage = getOtherLanguage(language);
   <body>
     <header class="topbar">
       <nav class="topbar-inner" aria-label={language === 'no' ? 'Hovedmeny' : 'Main navigation'}>
-        <a
-          class:list={['brand', { active: page === 'home' }]}
-          href={routes.home[language]}
-          aria-current={page === 'home' ? 'page' : undefined}
-        >
+        <a class="brand" href={homeHref}>
           <img class="brand-logo brand-logo--light" src="/images/logo-light.png" alt="" width="719" height="751" />
           <img class="brand-logo brand-logo--dark" src="/images/logo-dark.png" alt="" width="719" height="751" />
           <span>RatLabs <em>Institute</em></span>
         </a>
 
-        <ul class="navigation">
-          {pages.map((item) => (
+        <ul class="navigation" id="site-navigation">
+          {menu.map((item) => (
             <li>
               <a
-                href={routes[item][language]}
-                class:list={{ active: page === item }}
-                aria-current={page === item ? 'page' : undefined}
+                href={item.href}
+                class:list={{ active: page === item.page }}
+                aria-current={page === item.page ? 'page' : undefined}
               >
-                {labels[language][item]}
+                {item.label}
               </a>
             </li>
           ))}
@@ -111,7 +108,7 @@ const otherLanguage = getOtherLanguage(language);
         <div class="preferences">
           <a
             class="language-switcher"
-            href={alternateLanguageUrl ?? (page ? routes[page][otherLanguage] : `/${otherLanguage}/`)}
+            href={alternateLanguageUrl ?? (page && page !== 'home' ? `/${otherLanguage}/${page}/` : `/${otherLanguage}/`)}
             lang={otherLanguage}
             aria-label={language === 'en' ? 'Switch to Norwegian' : 'Bytt til engelsk'}
           >
@@ -133,6 +130,22 @@ const otherLanguage = getOtherLanguage(language);
               <path d="M20.2 15.4A8.7 8.7 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"></path>
             </svg>
           </button>
+
+          <button
+            class="menu-toggle"
+            id="menu-toggle"
+            type="button"
+            aria-controls="site-navigation"
+            aria-expanded="false"
+            aria-label={language === 'no' ? 'Meny' : 'Menu'}
+          >
+            <svg class="menu-icon menu-icon-open" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+            <svg class="menu-icon menu-icon-close" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18"></path>
+            </svg>
+          </button>
         </div>
       </nav>
     </header>
@@ -140,6 +153,10 @@ const otherLanguage = getOtherLanguage(language);
     <main>
       <slot />
     </main>
+
+    <footer class="site-footer">
+      <p class="site-footer-inner">© {year} RatLabs Institute</p>
+    </footer>
 
     <script>
       const language = document.documentElement.lang;
@@ -160,6 +177,23 @@ const otherLanguage = getOtherLanguage(language);
       }
 
       updateThemeControl();
+
+      // On small screens the menu opens as a panel under the top bar.
+      const menuToggle = document.querySelector<HTMLButtonElement>('#menu-toggle');
+      const topbar = document.querySelector<HTMLElement>('.topbar');
+
+      function setMenu(open: boolean) {
+        topbar?.classList.toggle('menu-open', open);
+        menuToggle?.setAttribute('aria-expanded', String(open));
+      }
+
+      menuToggle?.addEventListener('click', () => {
+        setMenu(!topbar?.classList.contains('menu-open'));
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setMenu(false);
+      });
 
       themeToggle?.addEventListener('click', () => {
         const nextTheme = document.documentElement.dataset.theme === 'dark'

@@ -209,8 +209,37 @@ button {
   display: none;
 }
 
+.menu-toggle {
+  min-height: var(--navigation-control-height);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.menu-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+.menu-icon-close,
+.menu-open .menu-icon-open {
+  display: none;
+}
+
+.menu-open .menu-icon-close {
+  display: block;
+}
+
 main {
-  min-height: calc(100svh - var(--topbar-height));
+  min-height: 60svh;
 }
 
 .page {
@@ -229,45 +258,102 @@ main {
   line-height: 0.95;
 }
 
+::selection {
+  color: var(--background);
+  background: var(--text);
+}
+
+/* The logo gives a small rat-like wiggle on hover. */
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-9deg); }
+  60% { transform: rotate(6deg); }
+  80% { transform: rotate(-3deg); }
+}
+
+.brand:hover .brand-logo {
+  animation: wiggle 600ms ease-in-out;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+}
+
+.site-footer-inner {
+  width: min(calc(100% - (var(--page-gutter) * 2)), var(--maximum-width));
+  margin: 0 auto;
+  padding: 1.75rem 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
 
 @media (max-width: 900px) {
+  .topbar {
+    position: relative;
+  }
+
   .topbar-inner {
-    align-items: center;
-    flex-direction: row;
-    gap: clamp(0.6rem, 2vw, 1rem);
-  }
-
-  .brand span {
-    display: none;
-  }
-
-  .navigation {
-    flex: 1;
-    flex-wrap: nowrap;
-    gap: clamp(0.8rem, 2.5vw, 1.2rem);
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    scrollbar-width: none;
-    white-space: nowrap;
-  }
-
-  .navigation::-webkit-scrollbar {
-    display: none;
+    gap: 1rem;
   }
 
   .preferences {
-    width: auto;
-    gap: 0.7rem;
-    justify-content: flex-end;
-    flex-shrink: 0;
+    gap: 1.1rem;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  /* The menu becomes a panel that drops down under the top bar. */
+  .navigation {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 10;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+    padding: 0.5rem var(--page-gutter) 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+    font-size: 1.05rem;
+  }
+
+  .menu-open .navigation {
+    display: flex;
+  }
+
+  .navigation li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .navigation li:last-child {
+    border-bottom: 0;
+  }
+
+  .navigation a {
+    width: 100%;
+    min-height: 3.25rem;
+  }
+
+  .navigation a::after {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .brand:hover .brand-logo {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

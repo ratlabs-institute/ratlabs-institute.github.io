@@ -24,6 +24,9 @@ export const academicText = {
     project: 'Project',
     relatedPapers: 'Publications',
     abstract: 'Abstract',
+    cite: 'Cite',
+    copy: 'Copy',
+    copied: 'Copied',
     authors: 'Authors',
     downloadPdf: 'Download PDF',
     openPdf: 'Open in new tab',
@@ -57,6 +60,9 @@ export const academicText = {
     project: 'Prosjekt',
     relatedPapers: 'Publikasjoner',
     abstract: 'Sammendrag',
+    cite: 'Siter',
+    copy: 'Kopier',
+    copied: 'Kopiert',
     authors: 'Forfattere',
     downloadPdf: 'Last ned PDF',
     openPdf: 'Åpne i ny fane',
@@ -79,10 +85,10 @@ export function academicSlug(entry: AcademicEntry) {
   return entry.id.split('/').at(-1) ?? entry.id;
 }
 
-// Projects live at /<lang>/projects/<project>/; papers are published in RatPress at /<lang>/ratpress/<paper>/.
+// Each project has its own page at /<lang>/<project>/; papers are published in RatPress at /<lang>/ratpress/<paper>/.
 export function academicHref(entry: AcademicEntry) {
-  const section = entry.data.kind === 'paper' ? 'ratpress' : 'projects';
-  return `/${entry.data.language}/${section}/${academicSlug(entry)}/`;
+  const prefix = entry.data.kind === 'paper' ? 'ratpress/' : '';
+  return `/${entry.data.language}/${prefix}${academicSlug(entry)}/`;
 }
 
 export function parentProject(entry: AcademicEntry, entries: AcademicEntry[]) {
@@ -106,6 +112,30 @@ export function academicDestination(entry: AcademicEntry) {
   }
 
   return academicHref(entry);
+}
+
+// A BibTeX entry for a paper, pointing to its page on this site.
+export function paperBibtex(paper: AcademicEntry, site: URL | undefined) {
+  const { title, authors = [], year, status } = paper.data;
+  const lastName = (name: string) => name.trim().split(/\s+/).at(-1) ?? name;
+  const bibAuthor = (name: string) => {
+    const parts = name.trim().split(/\s+/);
+    return parts.length > 1 ? `${parts.at(-1)}, ${parts.slice(0, -1).join(' ')}` : name;
+  };
+  const firstWord = title.split(/\s+/).find((word) => !['a', 'an', 'the', 'on', 'of'].includes(word.toLowerCase())) ?? 'paper';
+  const key = `${lastName(authors[0] ?? 'ratpress')}${year ?? ''}${firstWord}`
+    .normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  const url = site ? new URL(academicHref(paper), site).href : academicHref(paper);
+  const fields = [
+    ['title', `{${title}}`],
+    ['author', authors.map(bibAuthor).join(' and ')],
+    ['year', year],
+    ['howpublished', 'RatPress, RatLabs Institute'],
+    ['note', status === 'published' ? undefined : status.charAt(0).toUpperCase() + status.slice(1)],
+    ['url', url],
+  ].filter(([, value]) => value);
+  const lines = fields.map(([name, value]) => `  ${name} = {${value}}`).join(',\n');
+  return `@misc{${key},\n${lines}\n}`;
 }
 
 export function paperDateLabel(paper: AcademicEntry, language: AcademicLanguage) {

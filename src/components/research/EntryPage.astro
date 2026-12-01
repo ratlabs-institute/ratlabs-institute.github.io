@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AcademicPage from './AcademicPage.astro';
 import {
   academicHref,
-  academicText,
+  academicSlug,
   parentProject,
   type AcademicEntry,
   type AcademicLanguage,
@@ -18,7 +18,7 @@ interface Props {
 const { entry } = Astro.props;
 const language = entry.data.language as AcademicLanguage;
 const isPaper = entry.data.kind === 'paper';
-const section = isPaper ? 'ratpress' : 'projects';
+const page = isPaper ? 'ratpress' : academicSlug(entry);
 const alternate = otherLanguage(language);
 const allEntries = await getCollection('research');
 const translation = allEntries.find((candidate) =>
@@ -38,10 +38,10 @@ const { Content } = await render(entry);
 
 <BaseLayout
   language={language}
-  page={section}
-  title={`${entry.data.title} — ${isPaper ? 'RatPress' : academicText[language].title}`}
+  page={page}
+  title={`${entry.data.title} — ${isPaper ? 'RatPress' : 'RatLabs Institute'}`}
   description={entry.data.description}
-  alternateLanguageUrl={translation ? academicHref(translation) : `/${alternate}/${section}/`}
+  alternateLanguageUrl={translation ? academicHref(translation) : `/${alternate}/`}
 >
   <AcademicPage entry={entry} language={language} relatedPapers={relatedPapers} project={project}>
     <Content />
