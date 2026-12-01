@@ -1,0 +1,175 @@
+---
+import '../styles/global.css';
+
+import { otherLanguage as getOtherLanguage, type Language } from '../lib/i18n';
+type Page = 'home' | 'projects' | 'ratpress' | 'about';
+
+interface Props {
+  language: Language;
+  page?: Page;
+  title: string;
+  description?: string;
+  alternateLanguageUrl?: string;
+}
+
+const { language, page, title, description, alternateLanguageUrl } = Astro.props;
+
+const defaultDescriptions: Record<Language, string> = {
+  en: 'RatLabs Institute, the academic research branch of RatLabs, and home of the RatPress journal.',
+  no: 'RatLabs Institute, den akademiske forskningsgrenen av RatLabs, og hjemmet til tidsskriftet RatPress.',
+};
+const pageDescription = description ?? defaultDescriptions[language];
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+const previewImage = new URL('/images/og-image.jpg', Astro.site);
+
+const routes: Record<Page, Record<Language, string>> = {
+  home: { en: '/en/', no: '/no/' },
+  projects: { en: '/en/projects/', no: '/no/projects/' },
+  ratpress: { en: '/en/ratpress/', no: '/no/ratpress/' },
+  about: { en: '/en/about/', no: '/no/about/' },
+};
+
+const labels: Record<Language, Record<Page, string>> = {
+  en: { home: 'Home', projects: 'Projects', ratpress: 'RatPress', about: 'About' },
+  no: { home: 'Hjem', projects: 'Prosjekter', ratpress: 'RatPress', about: 'Om' },
+};
+
+// The logo links home, so the menu lists the other pages.
+const pages: Page[] = ['projects', 'ratpress', 'about'];
+const themeLabels = language === 'no'
+  ? { light: 'Bytt til lyst tema', dark: 'Bytt til mørkt tema' }
+  : { light: 'Switch to light theme', dark: 'Switch to dark theme' };
+
+const otherLanguage = getOtherLanguage(language);
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{title}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RatLabs Institute" />
+    <meta property="og:locale" content={language === 'no' ? 'nb_NO' : 'en_GB'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={previewImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline>
+      (() => {
+        const savedTheme = localStorage.getItem('theme');
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+
+        document.documentElement.dataset.theme =
+          savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : systemTheme;
+      })();
+    </script>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <nav class="topbar-inner" aria-label={language === 'no' ? 'Hovedmeny' : 'Main navigation'}>
+        <a
+          class:list={['brand', { active: page === 'home' }]}
+          href={routes.home[language]}
+          aria-current={page === 'home' ? 'page' : undefined}
+        >
+          <img class="brand-logo brand-logo--light" src="/images/logo-light.png" alt="" width="719" height="751" />
+          <img class="brand-logo brand-logo--dark" src="/images/logo-dark.png" alt="" width="719" height="751" />
+          <span>RatLabs <em>Institute</em></span>
+        </a>
+
+        <ul class="navigation">
+          {pages.map((item) => (
+            <li>
+              <a
+                href={routes[item][language]}
+                class:list={{ active: page === item }}
+                aria-current={page === item ? 'page' : undefined}
+              >
+                {labels[language][item]}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div class="preferences">
+          <a
+            class="language-switcher"
+            href={alternateLanguageUrl ?? (page ? routes[page][otherLanguage] : `/${otherLanguage}/`)}
+            lang={otherLanguage}
+            aria-label={language === 'en' ? 'Switch to Norwegian' : 'Bytt til engelsk'}
+          >
+            {otherLanguage.toUpperCase()}
+          </a>
+
+          <button
+            class="theme-toggle"
+            id="theme-toggle"
+            type="button"
+            data-light-label={themeLabels.light}
+            data-dark-label={themeLabels.dark}
+          >
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+            </svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.2 15.4A8.7 8.7 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"></path>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <script>
+      const language = document.documentElement.lang;
+      localStorage.setItem('language', language);
+
+      const themeToggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
+
+      function updateThemeControl() {
+        if (!themeToggle) return;
+
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        const switchLabel = isDark
+          ? themeToggle.dataset.lightLabel ?? 'Switch to light theme'
+          : themeToggle.dataset.darkLabel ?? 'Switch to dark theme';
+
+        themeToggle.setAttribute('aria-label', switchLabel);
+        themeToggle.title = switchLabel;
+      }
+
+      updateThemeControl();
+
+      themeToggle?.addEventListener('click', () => {
+        const nextTheme = document.documentElement.dataset.theme === 'dark'
+          ? 'light'
+          : 'dark';
+
+        document.documentElement.dataset.theme = nextTheme;
+        localStorage.setItem('theme', nextTheme);
+        updateThemeControl();
+      });
+    </script>
+  </body>
+</html>

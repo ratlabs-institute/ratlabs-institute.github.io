@@ -1,0 +1,521 @@
+---
+import type { AcademicEntry, AcademicLanguage } from '../../lib/research';
+import { academicDestination, academicHref, academicText, paperDateLabel } from '../../lib/research';
+
+interface Props {
+  entry: AcademicEntry;
+  language: AcademicLanguage;
+  relatedPapers: AcademicEntry[];
+  project?: AcademicEntry;
+}
+
+const { entry, language, relatedPapers, project } = Astro.props;
+const text = academicText[language];
+const isResearch = entry.data.kind === 'research';
+const isPaper = entry.data.kind === 'paper';
+const pdf = entry.data.pdf;
+---
+
+<article class="academic-entry-page">
+  <header class="entry-heading">
+    <a class="back-link" href={isPaper ? `/${language}/ratpress/` : `/${language}/projects/`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19 12H5M10 7l-5 5 5 5"></path>
+      </svg>
+      {isPaper ? `${text.backTo} RatPress` : text.back}
+    </a>
+
+    <div class="entry-kicker">
+      <span>{text.kind[entry.data.kind]}</span>
+      <span>{text.statusLabel[entry.data.status]}</span>
+    </div>
+
+    <h1 class:list={{ 'entry-title--paper': isPaper }}>{entry.data.title}</h1>
+    {isPaper && entry.data.authors && (
+      <p class="entry-authors" aria-label={text.authors}>{entry.data.authors.join(', ')}</p>
+    )}
+    <p>{entry.data.description}</p>
+
+    {isPaper && pdf && (
+      <div class="paper-actions">
+        <a class="paper-button paper-button--primary" href={pdf} download>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path>
+          </svg>
+          {text.downloadPdf}
+        </a>
+        <a class="paper-button" href={pdf} target="_blank" rel="noreferrer">
+          {text.openPdf}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 5h5v5M19 5l-8 8M10 5H5v14h14v-5"></path>
+          </svg>
+        </a>
+      </div>
+    )}
+  </header>
+
+  {entry.data.cover && (
+    <figure class:list={['entry-cover', { 'entry-cover--contained': entry.data.coverFit === 'contained' }]}>
+      <img
+        class:list={['entry-cover-image', { 'entry-cover-image--light': entry.data.coverDark }]}
+        src={entry.data.cover}
+        alt=""
+      />
+      {entry.data.coverDark && (
+        <img class="entry-cover-image entry-cover-image--dark" src={entry.data.coverDark} alt="" />
+      )}
+    </figure>
+  )}
+
+  <section class="entry-details" aria-label={text.about}>
+    <div class="detail-block">
+      <h2>{text.association}</h2>
+      {entry.data.associations.map((association) => (
+        <div class="association">
+          <strong>{association.organization}</strong>
+          {association.detail && <span>{association.detail}</span>}
+        </div>
+      ))}
+    </div>
+
+    {entry.data.role && (
+      <div class="detail-block">
+        <h2>{text.role}</h2>
+        <p>{entry.data.role}</p>
+      </div>
+    )}
+
+    {isPaper && project && (
+      <div class="detail-block">
+        <h2>{text.project}</h2>
+        <p><a class="project-link" href={academicHref(project)}>{project.data.title}</a></p>
+      </div>
+    )}
+
+    {isPaper && (
+      <div class="detail-block">
+        <h2>{text.status}</h2>
+        <p>{text.statusLabel[entry.data.status]}</p>
+      </div>
+    )}
+  </section>
+
+  <div class="entry-content">
+    <section class="about-section">
+      <h2>{isPaper ? text.abstract : text.about}</h2>
+      <div class="prose">
+        <slot />
+      </div>
+    </section>
+
+    {entry.data.topics.length > 0 && (
+      <aside class="focus-section">
+        <h2>{text.focus}</h2>
+        <ol>
+          {entry.data.topics.map((topic, index) => (
+            <li>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <strong>{topic}</strong>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    )}
+  </div>
+
+  {isResearch && relatedPapers.length > 0 && (
+    <section class="related-papers" aria-labelledby="related-papers-heading">
+      <div class="related-heading">
+        <h2 id="related-papers-heading">{text.relatedPapers}</h2>
+        <span>{String(relatedPapers.length).padStart(2, '0')}</span>
+      </div>
+
+      <ol>
+        {relatedPapers.map((paper) => {
+          const href = academicDestination(paper);
+          const isExternal = href.startsWith('http');
+
+          return (
+            <li>
+              <a href={href} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noreferrer' : undefined}>
+                <div>
+                  <span>{paper.data.authors?.join(', ')}</span>
+                  <h3>{paper.data.title}</h3>
+                </div>
+                <span>{paperDateLabel(paper, language)}</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M14 7l5 5-5 5"></path>
+                </svg>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  )}
+</article>
+
+<style>
+  .academic-entry-page {
+    width: min(calc(100% - (var(--page-gutter) * 2)), var(--maximum-width));
+    min-height: calc(100svh - var(--topbar-height));
+    margin: 0 auto;
+    padding: clamp(3rem, 6vw, 6rem) 0 clamp(5rem, 10vw, 10rem);
+  }
+
+  .entry-heading {
+    max-width: 82rem;
+    margin: 0 auto;
+  }
+
+  .back-link {
+    width: fit-content;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .back-link svg,
+  .related-papers svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+    transition: transform 180ms ease;
+  }
+
+  .back-link:hover {
+    color: var(--text);
+  }
+
+  .back-link:hover svg {
+    transform: translateX(-0.25rem);
+  }
+
+  .entry-kicker {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-top: clamp(4rem, 8vw, 8rem);
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .entry-heading h1 {
+    max-width: 12ch;
+    margin: 2rem 0 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(4rem, 10vw, 10rem);
+    font-weight: 400;
+    letter-spacing: -0.07em;
+    line-height: 0.88;
+  }
+
+  .entry-heading > p {
+    max-width: 52rem;
+    margin: 2.5rem 0 0;
+    color: var(--muted);
+    font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+    line-height: 1.65;
+  }
+
+  .entry-heading h1.entry-title--paper {
+    max-width: 32ch;
+    font-size: clamp(1.9rem, 3.2vw, 3rem);
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+
+  .entry-authors {
+    margin: 2rem 0 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .paper-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+  }
+
+  .paper-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.3rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+  }
+
+  .paper-button:hover {
+    border-color: var(--text);
+  }
+
+  .paper-button--primary {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--background);
+  }
+
+  .paper-button--primary:hover {
+    background: transparent;
+    color: var(--text);
+  }
+
+  .paper-button svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+
+  .entry-cover {
+    position: relative;
+    margin: clamp(4rem, 8vw, 8rem) 0 0;
+    background: var(--background);
+  }
+
+  .entry-cover-image {
+    width: 100%;
+    max-height: 80svh;
+    display: block;
+    object-fit: cover;
+  }
+
+  .entry-cover-image--dark {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .entry-cover-image--light {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .entry-cover-image--dark {
+    display: block;
+  }
+
+  .entry-cover--contained {
+    padding: clamp(1.5rem, 5vw, 6rem);
+    background: var(--background);
+  }
+
+  .entry-cover--contained .entry-cover-image {
+    max-width: 92rem;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
+  .entry-details {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin-top: clamp(4rem, 8vw, 8rem);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-block {
+    min-width: 0;
+    padding: clamp(2rem, 4vw, 4rem);
+  }
+
+  .detail-block:first-child {
+    padding-left: 0;
+  }
+
+  .detail-block + .detail-block {
+    border-left: 1px solid var(--border);
+  }
+
+  .detail-block h2,
+  .about-section > h2,
+  .focus-section > h2,
+  .related-heading h2 {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .detail-block p,
+  .association {
+    margin: 2rem 0 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.25rem, 2vw, 2rem);
+    line-height: 1.2;
+  }
+
+  .association {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .association strong {
+    font-weight: 400;
+  }
+
+  .association span {
+    color: var(--muted);
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.8rem;
+  }
+
+  .entry-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(18rem, 0.6fr);
+    gap: clamp(3rem, 8vw, 9rem);
+    padding: clamp(5rem, 10vw, 10rem) 0;
+  }
+
+  .prose {
+    max-width: 50rem;
+    margin-top: 2rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+    line-height: 1.85;
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol),
+  .prose :global(blockquote) {
+    margin: 0 0 1.5rem;
+  }
+
+  .prose :global(a) {
+    border-bottom: 1px solid currentColor;
+  }
+
+
+  .focus-section ol {
+    margin: 2rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+    list-style: none;
+  }
+
+  .focus-section li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .focus-section li span {
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  .focus-section li strong {
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  .related-papers {
+    padding-top: clamp(4rem, 8vw, 8rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .related-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .related-heading span {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .related-papers ol {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+    list-style: none;
+  }
+
+  .related-papers li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .related-papers a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+    padding: 2rem 0;
+  }
+
+  .related-papers a span {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .related-papers h3 {
+    margin: 0.5rem 0 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  .related-papers a:hover svg {
+    transform: translateX(0.3rem);
+  }
+
+  @media (max-width: 850px) {
+    .entry-details,
+    .entry-content {
+      grid-template-columns: 1fr;
+    }
+
+    .entry-details {
+      grid-auto-flow: row;
+    }
+
+    .detail-block,
+    .detail-block:first-child {
+      padding: 2.5rem 0;
+    }
+
+    .detail-block + .detail-block {
+      border-top: 1px solid var(--border);
+      border-left: 0;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .related-papers a {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .related-papers a > span {
+      display: none;
+    }
+  }
+
+  .project-link {
+    border-bottom: 1px solid currentColor;
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import EntryPage from '../../../components/research/EntryPage.astro';
+import { academicSlug, type AcademicEntry } from '../../../lib/research';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('research', (entry) => entry.data.kind === 'paper');
+  return entries.map((entry) => ({
+    params: { lang: entry.data.language, slug: academicSlug(entry) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props as { entry: AcademicEntry };
+---
+
+<EntryPage entry={entry} />

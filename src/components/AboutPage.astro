@@ -1,0 +1,319 @@
+---
+import type { Language } from '../lib/i18n';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+
+const content = {
+  en: {
+    kicker: 'About',
+    statement: 'An institute for difficult and useful problems.',
+    introduction: [
+      'RatLabs Institute is the academic research branch of RatLabs. It brings together long-term research projects that take ideas from physics into neuroscience, artificial intelligence and quantum computing.',
+      'Each project develops its own methods and asks its own questions, but they share a motivation: to work on problems that are hard enough to be interesting and useful enough to matter.',
+    ],
+    structure: 'How the institute works',
+    structureItems: [
+      {
+        title: 'Projects',
+        text: 'Research is organised in projects, each with its own focus, collaborators and publications.',
+        href: `/${language}/projects/`,
+      },
+      {
+        title: 'RatPress',
+        text: 'The institute’s own journal. Every paper from the projects is published there, in one shared style.',
+        href: `/${language}/ratpress/`,
+      },
+    ],
+    group: 'Part of RatLabs',
+    groupText: 'RatLabs Institute is part of the RatLabs group.',
+    people: 'People',
+    peopleItems: [
+      { name: 'Marat Akhmadejev', role: 'Founder', href: 'https://akhmadejev.github.io/en/' },
+    ],
+  },
+  no: {
+    kicker: 'Om',
+    statement: 'Et institutt for vanskelige og nyttige problemer.',
+    introduction: [
+      'RatLabs Institute er den akademiske forskningsgrenen av RatLabs. Instituttet samler langsiktige forskningsprosjekter som tar ideer fra fysikken inn i nevrovitenskap, kunstig intelligens og kvanteberegning.',
+      'Hvert prosjekt utvikler egne metoder og stiller egne spørsmål, men de deler en motivasjon: å arbeide med problemer som er vanskelige nok til å være interessante, og nyttige nok til å bety noe.',
+    ],
+    structure: 'Slik arbeider instituttet',
+    structureItems: [
+      {
+        title: 'Prosjekter',
+        text: 'Forskningen er organisert i prosjekter, hvert med sitt eget fokus, sine samarbeidspartnere og sine publikasjoner.',
+        href: `/${language}/projects/`,
+      },
+      {
+        title: 'RatPress',
+        text: 'Instituttets eget tidsskrift. Alle artikler fra prosjektene publiseres der, i én felles stil.',
+        href: `/${language}/ratpress/`,
+      },
+    ],
+    group: 'En del av RatLabs',
+    groupText: 'RatLabs Institute er en del av RatLabs-gruppen.',
+    people: 'Personer',
+    peopleItems: [
+      { name: 'Marat Akhmadejev', role: 'Grunnlegger', href: 'https://akhmadejev.github.io/no/' },
+    ],
+  },
+}[language];
+---
+
+<article class="about-page">
+  <header class="about-heading">
+    <span>{content.kicker}</span>
+    <h1>{content.statement}</h1>
+  </header>
+
+  <section class="about-introduction">
+    <div class="logo">
+      <img class="logo-image logo-image--light" src="/images/logo-light.png" alt="RatLabs Institute" width="719" height="751" />
+      <img class="logo-image logo-image--dark" src="/images/logo-dark.png" alt="" width="719" height="751" />
+    </div>
+    <div class="introduction-text">
+      {content.introduction.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </section>
+
+  <section class="about-section" aria-labelledby="structure-heading">
+    <h2 id="structure-heading">{content.structure}</h2>
+    <ol class="structure">
+      {content.structureItems.map((item, index) => {
+        const isExternal = item.href.startsWith('http');
+        return (
+          <li>
+            <a href={item.href} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noreferrer' : undefined}>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M14 7l5 5-5 5"></path>
+              </svg>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+
+  <div class="about-columns">
+    <section class="about-section" aria-labelledby="people-heading">
+      <h2 id="people-heading">{content.people}</h2>
+      <ul class="people">
+        {content.peopleItems.map((person) => (
+          <li>
+            <a href={person.href} target="_blank" rel="noreferrer">
+              <strong>{person.name}</strong>
+              <span>{person.role}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about-section" aria-labelledby="group-heading">
+      <h2 id="group-heading">{content.group}</h2>
+      <p class="group-text">{content.groupText}</p>
+    </section>
+  </div>
+</article>
+
+<style>
+  .about-page {
+    width: min(calc(100% - (var(--page-gutter) * 2)), var(--maximum-width));
+    margin: 0 auto;
+    padding-bottom: clamp(5rem, 10vw, 10rem);
+  }
+
+  .about-heading {
+    padding: clamp(4rem, 9vw, 9rem) 0 clamp(3rem, 6vw, 6rem);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .about-heading span,
+  .about-section h2 {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .about-heading h1 {
+    max-width: 14ch;
+    margin: clamp(1.5rem, 3vw, 3rem) 0 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(3.5rem, 7.5vw, 8rem);
+    font-weight: 400;
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+  }
+
+  .about-introduction {
+    display: grid;
+    grid-template-columns: minmax(12rem, 0.6fr) minmax(0, 1.4fr);
+    gap: clamp(2rem, 7vw, 8rem);
+    align-items: center;
+    padding: clamp(3rem, 7vw, 7rem) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-image {
+    width: min(100%, 18rem);
+    height: auto;
+  }
+
+  .logo-image--dark,
+  :global(:root[data-theme='dark']) .logo-image--light {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .logo-image--dark {
+    display: block;
+  }
+
+  .introduction-text p {
+    max-width: 44rem;
+    margin: 0 0 1.5rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.25rem, 1.9vw, 1.8rem);
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+  }
+
+  .introduction-text p + p {
+    color: var(--muted);
+  }
+
+  .about-section {
+    padding-top: clamp(3.5rem, 7vw, 7rem);
+  }
+
+  .about-section h2 {
+    margin: 0 0 clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .structure,
+  .people {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+    list-style: none;
+  }
+
+  .structure li,
+  .people li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .structure a {
+    display: grid;
+    grid-template-columns: 3rem minmax(10rem, 0.5fr) minmax(0, 1fr) auto;
+    gap: clamp(1rem, 3vw, 3rem);
+    align-items: baseline;
+    padding: 2rem 0;
+  }
+
+  .structure span {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .structure h3 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.5rem, 2.5vw, 2.4rem);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
+  .structure p {
+    max-width: 36rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .structure svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    align-self: center;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+    transition: transform 180ms ease;
+  }
+
+  .structure a:hover svg {
+    transform: translateX(0.3rem);
+  }
+
+  .about-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+
+  .people a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.4rem 0;
+  }
+
+  .people strong {
+    font-weight: 500;
+  }
+
+  .people a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+
+  .people span {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .group-text {
+    margin: 0;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 800px) {
+    .about-introduction,
+    .about-columns {
+      grid-template-columns: 1fr;
+    }
+
+    .logo-image {
+      width: 9rem;
+    }
+
+    .structure a {
+      grid-template-columns: 2rem minmax(0, 1fr) auto;
+    }
+
+    .structure p {
+      grid-column: 2;
+    }
+
+    .structure svg {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+</style>

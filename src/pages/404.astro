@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout language="en" title="Page not found">
+  <section class="not-found">
+    <span>404</span>
+    <h1>Page not found</h1>
+    <p>The page you are looking for does not exist or has moved.</p>
+    <p lang="no">Siden du leter etter finnes ikke, eller er flyttet.</p>
+    <div class="not-found-links">
+      <a href="/en/">Go to the homepage</a>
+      <a href="/no/" lang="no">Gå til forsiden</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    width: min(calc(100% - (var(--page-gutter) * 2)), var(--maximum-width));
+    min-height: calc(100svh - var(--topbar-height) - 10rem);
+    margin: 0 auto;
+    padding: clamp(4rem, 10vw, 10rem) 0;
+  }
+
+  .not-found span {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  h1 {
+    margin: 1.5rem 0 2rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 400;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+
+  p {
+    max-width: 40rem;
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.4vw, 1.2rem);
+    line-height: 1.6;
+  }
+
+  .not-found-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    margin-top: 2.5rem;
+  }
+
+  .not-found-links a {
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid currentColor;
+    font-size: var(--navigation-size);
+    font-weight: 600;
+  }
+</style>

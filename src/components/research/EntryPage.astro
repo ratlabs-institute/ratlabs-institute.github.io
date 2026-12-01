@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AcademicPage from './AcademicPage.astro';
+import {
+  academicHref,
+  academicText,
+  parentProject,
+  type AcademicEntry,
+  type AcademicLanguage,
+} from '../../lib/research';
+import { otherLanguage } from '../../lib/i18n';
+
+interface Props {
+  entry: AcademicEntry;
+}
+
+const { entry } = Astro.props;
+const language = entry.data.language as AcademicLanguage;
+const isPaper = entry.data.kind === 'paper';
+const section = isPaper ? 'ratpress' : 'projects';
+const alternate = otherLanguage(language);
+const allEntries = await getCollection('research');
+const translation = allEntries.find((candidate) =>
+  candidate.data.language === alternate &&
+  candidate.data.translationKey === entry.data.translationKey
+);
+const relatedPapers = allEntries
+  .filter((candidate) =>
+    candidate.data.language === language &&
+    candidate.data.kind === 'paper' &&
+    candidate.data.relatedProject === entry.data.translationKey
+  )
+  .sort((a, b) => a.data.order - b.data.order);
+const project = parentProject(entry, allEntries);
+const { Content } = await render(entry);
+---
+
+<BaseLayout
+  language={language}
+  page={section}
+  title={`${entry.data.title} — ${isPaper ? 'RatPress' : academicText[language].title}`}
+  description={entry.data.description}
+  alternateLanguageUrl={translation ? academicHref(translation) : `/${alternate}/${section}/`}
+>
+  <AcademicPage entry={entry} language={language} relatedPapers={relatedPapers} project={project}>
+    <Content />
+  </AcademicPage>
+</BaseLayout>

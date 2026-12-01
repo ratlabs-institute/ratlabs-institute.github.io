@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>RatLabs Institute</title>
+    <meta name="description" content="RatLabs Institute, the academic research branch of RatLabs, and home of the RatPress journal." />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <script is:inline>
+      (() => {
+        const savedLanguage = localStorage.getItem('language');
+        const browserLanguage = navigator.language.toLowerCase();
+        const language = savedLanguage === 'no' || savedLanguage === 'en'
+          ? savedLanguage
+          : browserLanguage.startsWith('no') || browserLanguage.startsWith('nb') || browserLanguage.startsWith('nn')
+            ? 'no'
+            : 'en';
+
+        window.location.replace(`/${language}/`);
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <a href="/en/">English</a>
+      <a href="/no/">Norsk</a>
+    </noscript>
+  </body>
+</html>

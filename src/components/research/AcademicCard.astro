@@ -1,0 +1,209 @@
+---
+import type { AcademicEntry, AcademicLanguage } from '../../lib/research';
+import { academicDestination, academicText } from '../../lib/research';
+
+interface Props {
+  entry: AcademicEntry;
+  language: AcademicLanguage;
+  number?: number;
+  variant?: 'standard' | 'featured';
+}
+
+const { entry, language, number = 1, variant = 'standard' } = Astro.props;
+const text = academicText[language];
+const href = academicDestination(entry);
+const isExternal = href.startsWith('http');
+const previewImage = entry.data.thumbnail ?? entry.data.cover;
+const previewImageDark = entry.data.thumbnailDark ?? entry.data.coverDark;
+---
+
+<article class:list={['academic-card', `academic-card--${variant}`]}>
+  <a
+    class="academic-card-link"
+    href={href}
+    target={isExternal ? '_blank' : undefined}
+    rel={isExternal ? 'noreferrer' : undefined}
+    aria-label={`${entry.data.kind === 'paper' ? text.readPaper : text.view}: ${entry.data.title}`}
+  >
+    <div class="academic-preview">
+      {previewImage
+        ? (
+          <>
+            <img
+              class:list={['academic-image', { 'academic-image--light': previewImageDark }]}
+              src={previewImage}
+              alt=""
+              loading="lazy"
+            />
+            {previewImageDark && (
+              <img
+                class="academic-image academic-image--dark"
+                src={previewImageDark}
+                alt=""
+                loading="lazy"
+              />
+            )}
+          </>
+        )
+        : (
+          <div class="academic-placeholder" aria-hidden="true">
+            <span>{text.kind[entry.data.kind]}</span>
+            <strong>{entry.data.title}</strong>
+            <small>{String(number).padStart(2, '0')}</small>
+          </div>
+        )}
+    </div>
+
+    <div class="academic-card-content">
+      <div class="academic-meta">
+        <span>{text.kind[entry.data.kind]}</span>
+        <span>{text.statusLabel[entry.data.status]}</span>
+      </div>
+      <h3>{entry.data.title}</h3>
+      <p>{entry.data.description}</p>
+      <div class="academic-card-footer">
+        <span>{entry.data.kind === 'paper' ? text.readPaper : text.view}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14M14 7l5 5-5 5"></path>
+        </svg>
+      </div>
+    </div>
+  </a>
+</article>
+
+<style>
+  .academic-card,
+  .academic-card-link {
+    min-width: 0;
+    height: 100%;
+  }
+
+  .academic-card-link {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .academic-preview {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--background);
+  }
+
+  .academic-image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    transition: transform 320ms ease;
+  }
+
+  .academic-image--dark {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .academic-image--light {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .academic-image--dark {
+    display: block;
+  }
+
+  .academic-card-link:hover .academic-image {
+    transform: scale(1.025);
+  }
+
+  .academic-placeholder {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+    gap: 1rem;
+    padding: clamp(1.5rem, 3vw, 3rem);
+    background:
+      linear-gradient(90deg, transparent 49.9%, var(--border) 50%, transparent 50.1%),
+      linear-gradient(var(--border), var(--border)) 0 70% / 100% 1px no-repeat;
+  }
+
+  .academic-placeholder span,
+  .academic-placeholder small {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .academic-placeholder strong {
+    max-width: 10ch;
+    align-self: end;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.2rem, 4.5vw, 5rem);
+    font-weight: 400;
+    letter-spacing: -0.06em;
+    line-height: 0.92;
+  }
+
+  .academic-card-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.5rem;
+  }
+
+  .academic-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  h3 {
+    margin: 1.35rem 0 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 3.5vw, 3.6rem);
+    font-weight: 400;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+
+  p {
+    max-width: 38rem;
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .academic-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 2rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .academic-card-footer svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+    transition: transform 180ms ease;
+  }
+
+  .academic-card-link:hover .academic-card-footer svg {
+    transform: translateX(0.3rem);
+  }
+
+  .academic-card--featured h3 {
+    font-size: clamp(2.3rem, 4vw, 4.5rem);
+  }
+</style>

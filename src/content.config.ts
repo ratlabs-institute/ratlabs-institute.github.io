@@ -1,0 +1,38 @@
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
+import { markdownContentLoader } from './loaders/markdownContentLoader';
+
+// Research projects and the papers published from them in RatPress.
+// A project is src/content/research/<lang>/<project>.md;
+// its papers are src/content/research/<lang>/<project>/<paper>.md.
+const research = defineCollection({
+  loader: markdownContentLoader('./src/content/research'),
+  schema: z.object({
+    language: z.enum(['en', 'no']),
+    kind: z.enum(['research', 'paper']),
+    title: z.string(),
+    description: z.string(),
+    order: z.number().default(0),
+    translationKey: z.string(),
+    status: z.enum(['draft', 'preprint', 'current', 'completed', 'published']),
+    role: z.string().optional(),
+    associations: z.array(z.object({
+      organization: z.string(),
+      detail: z.string().optional(),
+    })).default([]),
+    topics: z.array(z.string()).default([]),
+    authors: z.array(z.string()).optional(),
+    publication: z.string().optional(),
+    year: z.string().optional(),
+    externalUrl: z.string().optional(),
+    pdf: z.string().optional(),
+    relatedProject: z.string().optional(),
+    cover: z.string().optional(),
+    coverDark: z.string().optional(),
+    thumbnail: z.string().optional(),
+    thumbnailDark: z.string().optional(),
+    coverFit: z.enum(['full', 'contained']).default('full'),
+  }),
+});
+
+export const collections = { research };
