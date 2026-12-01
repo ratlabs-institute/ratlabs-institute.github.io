@@ -14,13 +14,13 @@ const styleGuideUrl = 'https://github.com/ratlabs-institute/ratpress_guide';
 const copy = {
   en: {
     kicker: 'Papers',
-    introduction: 'RatPress is the hub for papers from our projects, all typeset in one shared style.',
+    introduction: 'RatPress is the hub for papers from our projects.',
     guideText: 'Papers are typeset with the RatPress LaTeX class.',
     guideLink: 'Style guide',
   },
   no: {
     kicker: 'Artikler',
-    introduction: 'RatPress er samlestedet for artikler fra prosjektene våre, alle satt i én felles stil.',
+    introduction: 'RatPress er samlestedet for artikler fra prosjektene våre.',
     guideText: 'Artiklene settes med LaTeX-klassen til RatPress.',
     guideLink: 'Stilguide',
   },
@@ -57,7 +57,7 @@ const papers = academicsForLanguage(await getCollection('research'), language)
   }
 
   .ratpress-heading {
-    min-height: clamp(18rem, 40svh, 30rem);
+    min-height: clamp(22rem, 48svh, 36rem);
     display: grid;
     grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
     gap: clamp(2rem, 7vw, 8rem);
@@ -69,16 +69,16 @@ const papers = academicsForLanguage(await getCollection('research'), language)
     color: var(--muted);
     font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
   }
 
   .ratpress-heading h1 {
     margin: 1.5rem 0 0;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(4rem, 9vw, 9rem);
+    font-size: clamp(4rem, 8vw, 8rem);
     font-weight: 400;
-    letter-spacing: -0.065em;
+    letter-spacing: var(--tracking-display);
     line-height: 0.9;
   }
 
@@ -101,8 +101,12 @@ const papers = academicsForLanguage(await getCollection('research'), language)
   }
 
   .guide-note a {
-    border-bottom: 1px solid currentColor;
     color: var(--text);
+    transition: opacity 160ms ease;
+  }
+
+  .guide-note a:hover {
+    opacity: 0.6;
   }
 
   @media (max-width: 850px) {

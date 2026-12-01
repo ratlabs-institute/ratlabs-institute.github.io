@@ -10,7 +10,6 @@ const { language } = Astro.props;
 const content = {
   en: {
     kicker: 'About',
-    statement: 'RatLabs Institute',
     introduction: 'RatLabs Institute is the research division of the RatLabs group. All of RatLabs’ research projects are presented here, together with RatPress, where all our papers are published.',
     facts: [
       { label: 'Founded by', value: 'Marat Akhmadejev', href: 'https://akhmadejev.github.io/en/' },
@@ -21,7 +20,6 @@ const content = {
   },
   no: {
     kicker: 'Om',
-    statement: 'RatLabs Institute',
     introduction: 'RatLabs Institute er forskningsavdelingen i RatLabs-gruppen. Her presenteres alle forskningsprosjektene til RatLabs, sammen med RatPress, der alle artiklene våre publiseres.',
     facts: [
       { label: 'Grunnlagt av', value: 'Marat Akhmadejev', href: 'https://akhmadejev.github.io/no/' },
@@ -36,7 +34,7 @@ const content = {
 <article class="about-page">
   <header class="about-heading">
     <span>{content.kicker}</span>
-    <h1>{content.statement}</h1>
+    <h1>RatLabs <span class="name-muted">Institute</span></h1>
   </header>
 
   <section class="about-introduction">
@@ -79,21 +77,21 @@ const content = {
     border-bottom: 1px solid var(--border);
   }
 
-  .about-heading span,
+  .about-heading > span,
   .facts dt {
     color: var(--muted);
     font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
   }
 
   .about-heading h1 {
     margin: clamp(1.5rem, 3vw, 3rem) 0 0;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(3.5rem, 7.5vw, 8rem);
+    font-size: clamp(4rem, 8vw, 8rem);
     font-weight: 400;
-    letter-spacing: -0.06em;
+    letter-spacing: var(--tracking-display);
     line-height: 0.95;
   }
 
@@ -129,7 +127,7 @@ const content = {
     margin: 0 0 clamp(3rem, 6vw, 5rem);
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(1.35rem, 2.1vw, 2rem);
-    letter-spacing: -0.025em;
+    letter-spacing: var(--tracking-body);
     line-height: 1.35;
   }
 
@@ -154,12 +152,11 @@ const content = {
   }
 
   .facts a {
-    border-bottom: 1px solid var(--border);
-    transition: border-color 160ms ease;
+    transition: opacity 160ms ease;
   }
 
   .facts a:hover {
-    border-color: currentColor;
+    opacity: 0.6;
   }
 
   @media (max-width: 800px) {
@@ -179,5 +176,10 @@ const content = {
       grid-template-columns: 7.5rem minmax(0, 1fr);
       gap: 1rem;
     }
+  }
+
+  /* As in the logo, "Institute" is set in the muted colour. */
+  .name-muted {
+    color: var(--muted);
   }
 </style>

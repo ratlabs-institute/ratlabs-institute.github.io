@@ -152,7 +152,7 @@ const papers = entries.filter((entry) => entry.data.kind === 'paper');
     color: var(--muted);
     font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
   }
 
@@ -162,7 +162,7 @@ const papers = entries.filter((entry) => entry.data.kind === 'paper');
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(4rem, 8vw, 8.5rem);
     font-weight: 400;
-    letter-spacing: -0.065em;
+    letter-spacing: var(--tracking-display);
     line-height: 0.92;
   }
 
@@ -170,8 +170,8 @@ const papers = entries.filter((entry) => entry.data.kind === 'paper');
     max-width: 34rem;
     margin: clamp(2rem, 3.5vw, 3rem) 0 0;
     color: var(--muted);
-    font-size: clamp(1.05rem, 1.4vw, 1.3rem);
-    line-height: 1.6;
+    font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+    line-height: 1.65;
   }
 
   .identity a {
@@ -179,17 +179,20 @@ const papers = entries.filter((entry) => entry.data.kind === 'paper');
     align-items: center;
     gap: 0.75rem;
     margin-top: 2.25rem;
-    padding-bottom: 0.3rem;
-    border-bottom: 1px solid currentColor;
     font-size: 0.86rem;
     font-weight: 600;
+    transition: opacity 160ms ease;
+  }
+
+  .identity a:hover {
+    opacity: 0.6;
   }
 
   .home-visual {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: clamp(3rem, 6vw, 6rem) 0 clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 7rem);
+    padding: clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 7rem);
   }
 
   .home-logo {
@@ -258,7 +261,7 @@ const papers = entries.filter((entry) => entry.data.kind === 'paper');
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(2.3rem, 4vw, 4.5rem);
     font-weight: 400;
-    letter-spacing: -0.055em;
+    letter-spacing: var(--tracking-heading);
     line-height: 1;
   }
 
@@ -300,8 +303,7 @@ const papers = entries.filter((entry) => entry.data.kind === 'paper');
   }
 
   .hub-links a:hover strong {
-    text-decoration: underline;
-    text-underline-offset: 0.25rem;
+    opacity: 0.6;
   }
 
   @media (max-width: 950px) {
@@ -369,13 +371,23 @@ const papers = entries.filter((entry) => entry.data.kind === 'paper');
     color: var(--muted);
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(1.4rem, 2.6vw, 2.4rem);
-    letter-spacing: -0.035em;
+    letter-spacing: var(--tracking-body);
     line-height: 1.25;
   }
 
   .home-contact a {
-    border-bottom: 1px solid currentColor;
     color: var(--text);
     overflow-wrap: anywhere;
+    transition: opacity 160ms ease;
+  }
+
+  .home-contact a:hover {
+    opacity: 0.6;
+  }
+  /* On the narrowest phones the title steps down so long words fit. */
+  @media (max-width: 380px) {
+    .identity h1 {
+      font-size: 3.4rem;
+    }
   }
 </style>

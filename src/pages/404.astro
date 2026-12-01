@@ -26,7 +26,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     color: var(--muted);
     font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--tracking-label);
   }
 
   h1 {
@@ -34,7 +34,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(3rem, 8vw, 7rem);
     font-weight: 400;
-    letter-spacing: -0.05em;
+    letter-spacing: var(--tracking-display);
     line-height: 0.95;
   }
 
@@ -55,8 +55,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   .not-found-links a {
     padding-bottom: 0.3rem;
-    border-bottom: 1px solid currentColor;
     font-size: var(--navigation-size);
     font-weight: 600;
+    transition: opacity 160ms ease;
+  }
+
+  .not-found-links a:hover {
+    opacity: 0.6;
   }
 </style>

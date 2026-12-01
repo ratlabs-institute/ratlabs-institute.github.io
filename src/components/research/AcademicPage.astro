@@ -186,7 +186,8 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
     margin-top: clamp(4rem, 8vw, 8rem);
     color: var(--muted);
     font-size: 0.78rem;
-    letter-spacing: 0.04em;
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
   }
 
@@ -196,7 +197,7 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(4rem, 10vw, 10rem);
     font-weight: 400;
-    letter-spacing: -0.07em;
+    letter-spacing: var(--tracking-display);
     line-height: 0.88;
   }
 
@@ -211,7 +212,7 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
   .entry-heading h1.entry-title--paper {
     max-width: 32ch;
     font-size: clamp(1.9rem, 3.2vw, 3rem);
-    letter-spacing: -0.03em;
+    letter-spacing: var(--tracking-heading);
     line-height: 1.12;
   }
 
@@ -235,7 +236,7 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
     padding: 0.85rem 1.3rem;
     border: 1px solid var(--border);
     border-radius: 999px;
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     font-weight: 600;
     transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
   }
@@ -329,9 +330,9 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
   .related-heading h2 {
     margin: 0;
     color: var(--muted);
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
   }
 
@@ -460,8 +461,7 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
   }
 
   .project-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.3rem;
+    opacity: 0.6;
   }
 
   .cite-section {
@@ -483,18 +483,22 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
     color: var(--muted);
     font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
   }
 
   .copy-button {
     padding: 0 0 0.2rem;
     border: 0;
-    border-bottom: 1px solid currentColor;
     background: none;
     cursor: pointer;
-    font-size: 0.82rem;
+    font-size: 0.86rem;
     font-weight: 600;
+    transition: opacity 160ms ease;
+  }
+
+  .copy-button:hover {
+    opacity: 0.6;
   }
 
   .cite-section pre {
