@@ -7,6 +7,7 @@ import {
   academicDestination,
   academicHref,
   academicText,
+  authorNames,
   paperType,
   parentProject,
   type AcademicEntry,
@@ -45,7 +46,7 @@ const allEntries = await getCollection('research');
 const papers = entries
   .map((paper) => {
     const project = parentProject(paper, allEntries);
-    const authors = paper.data.authors?.join(', ') ?? '';
+    const authors = authorNames(paper).join(', ');
     return {
       title: paper.data.title,
       href: academicDestination(paper),

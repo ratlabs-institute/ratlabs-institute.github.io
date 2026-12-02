@@ -4,12 +4,9 @@ kind: research
 title: "Quantom"
 description: "Research and development of general quantum algorithms for constraint satisfaction and optimisation."
 status: current
-role: "Lead Researcher"
 order: 3
 cover: /images/research/quantom/rubiks-cube-centered.jpg
 translationKey: quantom
-associations:
-  - organization: "Independent research"
 topics:
   - "Quantum algorithms"
   - "Constraint satisfaction"

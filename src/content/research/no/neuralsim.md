@@ -4,13 +4,10 @@ kind: research
 title: "NeuralSim"
 description: "Biologisk inspirerte kunstige nevrale systemer for kontinuerlig læring."
 status: current
-role: "Forsker"
 order: 2
 cover: /images/research/neuralsim/kasparov-vs-deep-blue-screens.jpg
 thumbnail: /images/research/neuralsim/kasparov-vs-deep-blue.jpg
 translationKey: neuralsim
-associations:
-  - organization: "Uavhengig forskning"
 topics:
   - "Kunstige nevrale systemer"
   - "Nevral simulering"

@@ -19,8 +19,6 @@ export const academicText = {
     backTo: 'Back to',
     about: 'About',
     focus: 'Research focus',
-    association: 'Association',
-    role: 'Role',
     project: 'Project',
     relatedPapers: 'Publications',
     abstract: 'Abstract',
@@ -63,8 +61,6 @@ export const academicText = {
     backTo: 'Tilbake til',
     about: 'Om prosjektet',
     focus: 'Forskningsfokus',
-    association: 'Tilknytning',
-    role: 'Rolle',
     project: 'Prosjekt',
     relatedPapers: 'Publikasjoner',
     abstract: 'Sammendrag',
@@ -102,6 +98,33 @@ export function paperType(entry: AcademicEntry) {
   return entry.data.type ?? 'article';
 }
 
+type Author = { name: string; affiliations: string[] };
+
+export function paperAuthors(entry: AcademicEntry): Author[] {
+  return (entry.data.authors ?? []).map((author) =>
+    typeof author === 'string' ? { name: author, affiliations: [] } : author
+  );
+}
+
+export function authorNames(entry: AcademicEntry) {
+  return paperAuthors(entry).map((author) => author.name);
+}
+
+// The affiliations in order of first mention, and for each author the numbers of theirs,
+// shown as superscripts like on a paper's title page.
+export function affiliationList(entry: AcademicEntry) {
+  const authors = paperAuthors(entry);
+  const affiliations = [...new Set(authors.flatMap((author) => author.affiliations))];
+  return {
+    affiliations,
+    numbered: affiliations.length > 0,
+    authors: authors.map((author) => ({
+      name: author.name,
+      marks: author.affiliations.map((affiliation) => affiliations.indexOf(affiliation) + 1),
+    })),
+  };
+}
+
 export function academicSlug(entry: AcademicEntry) {
   return entry.id.split('/').at(-1) ?? entry.id;
 }
@@ -137,7 +160,8 @@ export function academicDestination(entry: AcademicEntry) {
 
 // A BibTeX entry for a paper, pointing to its page on this site.
 export function paperBibtex(paper: AcademicEntry, site: URL | undefined) {
-  const { title, authors = [], year, status, citeKey } = paper.data;
+  const { title, year, status, citeKey } = paper.data;
+  const authors = authorNames(paper);
   const lastName = (name: string) => name.trim().split(/\s+/).at(-1) ?? name;
   const bibAuthor = (name: string) => {
     const parts = name.trim().split(/\s+/);

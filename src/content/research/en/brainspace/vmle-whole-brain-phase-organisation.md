@@ -5,20 +5,18 @@ type: article
 title: "A Toroidal Formulation of Laplacian Eigenmaps Captures Condition-Dependent Whole-Brain Phase Organisation"
 description: "Von Mises Laplacian eigenmaps for analysing whole-brain phase organisation."
 status: draft
-role: "First author"
 order: 10
 translationKey: vmle-whole-brain-phase-organisation
 relatedProject: brainspace
 authors:
-  - "Marat Akhmadejev"
-  - "Renate Grüner"
+  - name: "Marat Akhmadejev"
+    affiliations: ["Department of Physics and Technology, University of Bergen"]
+  - name: "Renate Grüner"
+    affiliations: ["Department of Physics and Technology, University of Bergen"]
 year: "2026"
 citeKey: akhmadejev2026vmle
 pdf: /downloads/papers/vmle-whole-brain-phase-organisation.pdf
 code: https://github.com/ratlabs-institute/vmle-whole-brain-phase-organisation
-associations:
-  - organization: "University of Bergen"
-    detail: "Department of Physics and Technology"
 topics:
   - "Laplacian eigenmaps"
   - "Kuramoto order parameter"

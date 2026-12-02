@@ -4,12 +4,9 @@ kind: research
 title: "Quantom"
 description: "Forskning på og utvikling av generelle kvantealgoritmer for betingelsestilfredsstillelse og optimering."
 status: current
-role: "Forsker"
 order: 3
 cover: /images/research/quantom/rubiks-cube-centered.jpg
 translationKey: quantom
-associations:
-  - organization: "Uavhengig forskning"
 topics:
   - "Kvantealgoritmer"
   - "Betingelsestilfredsstillelse"

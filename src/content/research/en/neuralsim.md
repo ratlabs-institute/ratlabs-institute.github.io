@@ -4,13 +4,10 @@ kind: research
 title: "NeuralSim"
 description: "Biologically inspired artificial neural systems for continual learning."
 status: current
-role: "Lead Researcher"
 order: 2
 cover: /images/research/neuralsim/kasparov-vs-deep-blue-screens.jpg
 thumbnail: /images/research/neuralsim/kasparov-vs-deep-blue.jpg
 translationKey: neuralsim
-associations:
-  - organization: "Independent research"
 topics:
   - "Artificial neural systems"
   - "Neural simulation"

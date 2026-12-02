@@ -1,7 +1,7 @@
 ---
 import PaperTable from './PaperTable.astro';
 import type { AcademicEntry, AcademicLanguage } from '../../lib/research';
-import { academicDestination, academicHref, academicText, paperBibtex, paperDateLabel, paperType } from '../../lib/research';
+import { academicDestination, academicHref, academicText, affiliationList, paperBibtex, paperDateLabel, paperType } from '../../lib/research';
 
 interface Props {
   entry: AcademicEntry;
@@ -16,6 +16,7 @@ const isResearch = entry.data.kind === 'research';
 const isPaper = entry.data.kind === 'paper';
 const pdf = entry.data.pdf;
 const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
+const byline = isPaper ? affiliationList(entry) : undefined;
 ---
 
 <article class="academic-entry-page">
@@ -28,8 +29,25 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
     )}
 
     <h1 class:list={{ 'entry-title--paper': isPaper }}>{entry.data.title}</h1>
-    {isPaper && entry.data.authors && (
-      <p class="entry-authors" aria-label={text.authors}>{entry.data.authors.join(', ')}</p>
+    {/* Authors with numbered affiliations, as on a paper's title page. */}
+    {byline && byline.authors.length > 0 && (
+      <div class="entry-byline">
+        <p class="entry-authors" aria-label={text.authors}>
+          {byline.authors.map((author, index) => (
+            <>
+              {index > 0 && ', '}
+              {author.name}
+              {byline.numbered && author.marks.length > 0 && <sup>{author.marks.join(',')}</sup>}
+            </>
+          ))}
+        </p>
+        {byline.affiliations.map((affiliation, index) => (
+          <p class="entry-affiliation">
+            {byline.numbered && <sup>{index + 1}</sup>}
+            {affiliation}
+          </p>
+        ))}
+      </div>
     )}
     <p>{entry.data.description}</p>
 
@@ -80,45 +98,27 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
     </figure>
   )}
 
-  <section class="entry-details" aria-label={text.about}>
-    {isPaper && (
+  {/* Papers list their type, project, and status; projects have no properties row. */}
+  {isPaper && (
+    <section class="entry-details" aria-label={text.about}>
       <div class="detail-block">
         <h2>{text.type}</h2>
         <p>{text.typeLabel[paperType(entry)]}</p>
       </div>
-    )}
 
-    <div class="detail-block">
-      <h2>{text.association}</h2>
-      {entry.data.associations.map((association) => (
-        <div class="association">
-          <strong>{association.organization}</strong>
-          {association.detail && <span>{association.detail}</span>}
+      {project && (
+        <div class="detail-block">
+          <h2>{text.project}</h2>
+          <p><a class="project-link" href={academicHref(project)}>{project.data.title}</a></p>
         </div>
-      ))}
-    </div>
+      )}
 
-    {entry.data.role && (
-      <div class="detail-block">
-        <h2>{text.role}</h2>
-        <p>{entry.data.role}</p>
-      </div>
-    )}
-
-    {isPaper && project && (
-      <div class="detail-block">
-        <h2>{text.project}</h2>
-        <p><a class="project-link" href={academicHref(project)}>{project.data.title}</a></p>
-      </div>
-    )}
-
-    {isPaper && (
       <div class="detail-block">
         <h2>{text.status}</h2>
         <p>{text.statusLabel[entry.data.status]}</p>
       </div>
-    )}
-  </section>
+    </section>
+  )}
 
   <div class="entry-content">
     <section class="about-section">
@@ -227,10 +227,25 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
     line-height: 1.12;
   }
 
+  .entry-byline {
+    margin-top: 2rem;
+  }
+
   .entry-authors {
-    margin: 2rem 0 0;
+    margin: 0;
     font-size: 0.95rem;
     font-weight: 500;
+  }
+
+  .entry-affiliation {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+
+  .entry-byline sup {
+    margin-left: 0.1em;
+    font-size: 0.7em;
   }
 
   .paper-actions {
@@ -347,27 +362,11 @@ const bibtex = isPaper ? paperBibtex(entry, Astro.site) : undefined;
     text-transform: uppercase;
   }
 
-  .detail-block p,
-  .association {
+  .detail-block p {
     margin: 2rem 0 0;
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(1.25rem, 2vw, 2rem);
     line-height: 1.2;
-  }
-
-  .association {
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .association strong {
-    font-weight: 400;
-  }
-
-  .association span {
-    color: var(--muted);
-    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-    font-size: 0.8rem;
   }
 
   .entry-content {
