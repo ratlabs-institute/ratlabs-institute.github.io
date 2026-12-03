@@ -4,7 +4,7 @@ kind: paper
 type: article
 title: "A Toroidal Formulation of Laplacian Eigenmaps Captures Condition-Dependent Whole-Brain Phase Organisation"
 description: "Von Mises Laplacian eigenmaps for analysing whole-brain phase organisation."
-status: draft
+status: preprint
 order: 10
 translationKey: vmle-whole-brain-phase-organisation
 relatedProject: brainspace
@@ -19,6 +19,7 @@ pdf: /downloads/papers/vmle-whole-brain-phase-organisation.pdf
 code: https://github.com/ratlabs-institute/vmle-whole-brain-phase-organisation
 topics:
   - "Laplacian eigenmaps"
+  - "Dimensionality reduction"
   - "Kuramoto order parameter"
   - "Brain-state analysis"
   - "Phase-based organisation"
