@@ -1,0 +1,1209 @@
+---
+// The vMLE paper's page: an interactive, plain-language guide that ends with the paper
+// itself (PDF, code and citation). Its figures are drawn in the browser from
+// public/explainers/vmle/, which the paper repository's website/ scripts export.
+import type { AcademicEntry } from '../../lib/research';
+import { academicHref, affiliationList, paperBibtex } from '../../lib/research';
+
+interface Props {
+  entry: AcademicEntry;
+  project?: AcademicEntry;
+}
+
+const { entry, project } = Astro.props;
+const byline = affiliationList(entry);
+const bibtex = paperBibtex(entry, Astro.site);
+const status = entry.data.status === 'preprint' ? 'Preprint' : entry.data.status === 'published' ? 'Published' : 'Draft';
+
+const text = {
+  play: 'Play',
+  pause: 'Pause',
+  groups: ['Sensory/attention', 'Control & limbic', 'Default mode'],
+  globalSync: 'Whole-brain synchrony',
+  mode: 'Mode',
+  found: 'Passes both tests against scrambled data',
+  notFound: 'Not distinguishable from scrambled data',
+  orderOne: '{n} mode found',
+  order: '{n} modes found',
+  orderShort: 'order {n}',
+  kappaCaptions: [
+    'Too strict. Hardly any moments count as neighbours, so nothing shows yet.',
+    'The first modes appear, and the dots start going round in circles.',
+    'More modes appear, each on its own disc.',
+    'Six modes, so the brain state is now described by six turning cycles.',
+  ],
+  cohort: { rest: 'Rest', movie: 'Movie' },
+};
+
+const chapters = [
+  ['question', 'The question'],
+  ['paper', 'The paper'],
+  ['listen', '1 · Listening'],
+  ['point', '2 · Brain state'],
+  ['cycles', '3 · Hidden cycles'],
+  ['found', '4 · Everyone'],
+  ['meaning', '5 · Meaning'],
+  ['answer', '6 · The answer'],
+];
+---
+
+<div class="explainer" data-vmle-explainer data-text={JSON.stringify(text)}>
+  <nav class="ex-chapters" aria-label="Chapters">
+    {chapters.map(([id, label]) => (
+      <a href={`#${id}`} data-chapter={id}><span>{label}</span></a>
+    ))}
+  </nav>
+
+  <!-- The question -->
+  <section class="ex-hero" id="question">
+    <div class="ex-hero-text ex-reveal">
+      <h1 class="ex-hero-title">What state is your brain in right&nbsp;now?</h1>
+      <p class="ex-lede">Even when you’re doing nothing at all, your brain is busy. Its activity never stops shifting. Is that just noise, or is there order hidden in it?</p>
+    </div>
+    <figure class="ex-hero-figure">
+      <canvas class="ex-brain" data-hero-brain aria-label="A 3D brain with its seven networks in colour"></canvas>
+    </figure>
+  </section>
+
+  <!-- The paper -->
+  <section class="ex-paper" id="paper">
+    <p class="ex-kicker">RatPress · {status} · {entry.data.year}</p>
+    <h2>{entry.data.title}</h2>
+    <p class="ex-authors">
+      {byline.authors.map((author, index) => (
+        <>
+          {index > 0 && ', '}
+          {author.name}
+          {byline.numbered && byline.affiliations.length > 1 && <sup>{author.marks.join(',')}</sup>}
+        </>
+      ))}
+    </p>
+    <p class="ex-affiliation">{byline.affiliations.join(' · ')}</p>
+    <div class="ex-actions">
+      {entry.data.pdf && (
+        <a class="ex-button ex-button--primary" href={entry.data.pdf} download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
+          Download PDF
+        </a>
+      )}
+      {entry.data.pdf && <a class="ex-button" href={entry.data.pdf} target="_blank" rel="noreferrer">Read in the browser</a>}
+      {entry.data.code && <a class="ex-button" href={entry.data.code} target="_blank" rel="noreferrer">Code</a>}
+      {project && <a class="ex-button" href={academicHref(project)}>{project.data.title} project</a>}
+    </div>
+    <div class="ex-cite">
+      <div class="ex-cite-head">
+        <p class="ex-cite-title">Cite this paper</p>
+        <button class="ex-button ex-copy" type="button" data-copy-bibtex>Copy BibTeX</button>
+      </div>
+      <pre><code id="ex-bibtex">{bibtex}</code></pre>
+    </div>
+  </section>
+
+  <!-- 1. Measured activity -->
+  <section class="ex-section" id="listen">
+    <div class="ex-text ex-reveal">
+      <p class="ex-step"><span>01</span> Listening to the brain</p>
+      <figure class="ex-card ex-reveal">
+        <canvas class="ex-brain ex-brain--card" data-listen-brain aria-label="The brain coloured by each network's activity"></canvas>
+        <div class="ex-legend" aria-hidden="true"><span>less active</span><i></i><span>more active</span></div>
+        <div class="ex-controls">
+          <button class="ex-play" type="button" data-play aria-label={text.pause}>
+            <svg class="ex-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+            <svg class="ex-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"></path></svg>
+          </button>
+          <input class="ex-range" type="range" min="0" max="799" value="100" data-scrub aria-label="Time in the recording" />
+          <span class="ex-time" data-clock>1:40</span>
+        </div>
+        <div class="ex-toggle" role="group" aria-label="What the person is doing">
+          <button type="button" data-condition="rest" aria-pressed="true">Rest</button>
+          <button type="button" data-condition="movie" aria-pressed="false">Movie</button>
+        </div>
+        <canvas class="ex-traces" data-network-traces aria-label="The last 90 seconds of each network's activity"></canvas>
+      </figure>
+      <p>To study the brain, it is common to divide it into a set of <strong>regions</strong>, each associated with distinct functional roles. We can measure the <strong>activity</strong> of every region at the same time, and each measurement is a snapshot of the whole brain at that moment. Line the snapshots up, and you get a movie of a working brain.</p>
+      <p>Regions don’t work alone. They team up into <strong>networks</strong>, groups of regions, often spread across the brain, that tend to be active together and support larger processes than any single region. Throughout, we divide the cortex with the <strong>Schaefer 400-region parcellation</strong> (Schaefer et al., 2018) and group the regions with the seven <strong>Yeo networks</strong> (Yeo et al., 2011), a widely used map of the brain’s large-scale networks:</p>
+      <ul class="ex-networks">
+        <li style="--dot: #3d6db4"><strong>Visual</strong> vision</li>
+        <li style="--dot: #5b9bd5"><strong>Somatomotor</strong> touch and movement</li>
+        <li style="--dot: #2b8a8a"><strong>Dorsal attention</strong> focusing attention</li>
+        <li style="--dot: #46a98f"><strong>Salience</strong> noticing what matters</li>
+        <li style="--dot: #b28ad6"><strong>Limbic</strong> emotion and reward</li>
+        <li style="--dot: #8749c2"><strong>Control</strong> planning and staying on task</li>
+        <li style="--dot: #c43a3a"><strong>Default mode</strong> inner thought and memory</li>
+      </ul>
+      <p>The analysis also includes regions below the cortex (Tian et al., 2020), kept together as one extra group.</p>
+      <p>Here and in the illustrations that follow, we look at brain activity from one individual, recorded using functional magnetic resonance imaging (fMRI) in two conditions. In <strong>rest</strong>, they lie still, eyes open, looking at a cross on a screen. In <strong>movie</strong>, they watch short film clips. Only at the end do we turn to the full study, 1,416 recordings from 177 healthy young adults in the <strong>Human Connectome Project</strong> (Van Essen et al., 2013), 708 in each condition.</p>
+    </div>
+  </section>
+
+  <!-- 2. State space -->
+  <section class="ex-section" id="point" data-state-space>
+    <div class="ex-text ex-reveal">
+      <p class="ex-step"><span>02</span> The brain as a particle</p>
+      <figure class="ex-card ex-reveal">
+        <div class="ex-toggle ex-condition-top" role="group" aria-label="Which recording">
+          <button type="button" data-condition="rest" aria-pressed="true">Rest</button>
+          <button type="button" data-condition="movie" aria-pressed="false">Movie</button>
+        </div>
+        <canvas class="ex-group-traces" data-traces aria-label="The three signals over time"></canvas>
+        <div class="ex-space-wrap">
+          <canvas class="ex-space" data-space aria-label="The brain state as a point in 3D space. Drag to turn it."></canvas>
+          <div class="ex-space-labels" data-space-labels aria-hidden="true"></div>
+        </div>
+        <div class="ex-layers" role="group" aria-label="What to show">
+          <button type="button" data-layer="point" aria-pressed="true">Brain state</button>
+          <button type="button" data-layer="path" aria-pressed="false">Trajectory</button>
+          <button type="button" data-layer="cloud" aria-pressed="false">Moments</button>
+          <button type="button" data-layer="space" aria-pressed="false">State space</button>
+        </div>
+      </figure>
+      <p>Many studies of brain activity look at a few regions at a time. Here, we want to look at the whole brain at once.</p>
+      <p>To do that, think of every region as one axis of a <strong>coordinate system</strong>. A region’s activity sets how far along its axis the brain is. With hundreds of regions, the coordinate system has hundreds of dimensions, and the brain’s position in it at any moment is its <strong>brain state</strong>.</p>
+      <p>As the activity changes, the brain state moves. The path it traces over time is its <strong>trajectory</strong>, and the part of the coordinate system it visits is its <strong>state space</strong>. These two are the focus of this study.</p>
+      <p>The catch is that nobody can picture hundreds of dimensions. A common fix is <strong>dimensionality reduction</strong>, which replaces the many axes with a few, while keeping the information of interest.</p>
+      <p>Here is a simple version with three axes, the average activity of the <strong class="ex-g1">sensory and attention</strong> networks, the <strong class="ex-g2">control and limbic</strong> networks and the <strong class="ex-g3">default mode</strong> network. The brain state is now shown as a particle, <em class="ex-x">x(t)</em>, moving through 3D space.</p>
+      <p>Even in this simplified view, however, the trajectory is hard to read. It wanders with no obvious pattern. Our goal was a different kind of dimensionality reduction, one whose new axes come from the shape of the state space itself and make the trajectory easy to read.</p>
+    </div>
+  </section>
+
+  <!-- 3. vMLE and kappa -->
+  <section class="ex-section" id="cycles" data-kappa-explorer>
+    <div class="ex-text ex-reveal">
+      <p class="ex-step"><span>03</span> Finding the brain’s hidden cycles</p>
+      <figure class="ex-card ex-kappa ex-reveal">
+        <div class="ex-toggle ex-condition-top" role="group" aria-label="Which recording">
+          <button type="button" data-kappa-condition="rest" aria-pressed="true">Rest</button>
+          <button type="button" data-kappa-condition="movie" aria-pressed="false">Movie</button>
+        </div>
+        <div class="ex-kappa-top">
+          <label class="ex-slider ex-slider--kappa">
+            <span>κ = <output data-kappa-value>0.06</output></span>
+            <input class="ex-range" type="range" data-kappa aria-label="kappa" />
+            <span class="ex-slider-ends"><span>stricter</span><span>looser</span></span>
+          </label>
+        </div>
+        <p class="ex-order" data-order aria-live="polite"></p>
+        <p class="ex-kappa-caption" data-kappa-caption></p>
+        <div class="ex-kappa-body">
+          <div class="ex-matrix-wrap">
+            <p class="ex-panel-label">Neighbours</p>
+            <canvas class="ex-matrix" data-matrix aria-label="Which moments count as neighbours: each pixel compares two moments, and stronger colour means more alike"></canvas>
+            <p class="ex-panel-label">Modes found</p>
+            <canvas class="ex-strip" data-strip aria-label="Modes found as kappa grows"></canvas>
+          </div>
+          <div>
+            <canvas class="ex-stack" data-stack aria-label="The six candidate modes, each turning on its own disc; the real ones light up"></canvas>
+          </div>
+        </div>
+      </figure>
+      <p>Our framework builds on a well-known method, <strong>Laplacian eigenmaps</strong>. It links every moment of a recording to every other, more strongly the more alike they are, so that similar moments become close <strong>neighbours</strong>. From these links it finds new axes, ordered from the smoothest to the least smooth. The axes follow the shape of the state space itself, rather than being picked by hand, and read in time order they trace the trajectory.</p>
+      <p>Our version, <strong>von Mises Laplacian eigenmaps</strong>, is its toroidal formulation, built for data that goes round in circles. Instead of the full signal, it uses only the <strong>phase</strong> of the measured activity, where each region is in its own rise and fall. We chose this because timing is central to how neural activity is organised. Two moments are alike when the regions are at the same points in their rise and fall.</p>
+      <p>This changes the picture from before slightly. Each region’s axis becomes a circle, its phase, so from here on the brain state moves through a state space of phases rather than of activity.</p>
+      <p>If the activity moves in cycles, the axes come in pairs, like the sine and cosine that together draw a circle. Each pair forms a disc, with the brain state turning around it. A pair counts as a <strong>mode</strong> only if it pairs up more tightly than in scrambled data, and is smoother than each region’s own rhythm could explain, meaning the regions are working together.</p>
+      <p>One dial, <strong>κ</strong> (kappa), sets how quickly the links fade as two moments grow less alike. Too strict, and too few moments are strongly linked for anything to show. Loosen it, and the modes appear one by one. The number of modes found in a row, starting from the smoothest, is the <strong>order</strong>.</p>
+      <p>What von Mises Laplacian eigenmaps finds is that the brain’s activity can be broken down into distinct <strong>cycles</strong>, the modes, each turning on its own disc. Together they give a new coordinate system for the brain state trajectory. On each disc, the brain state has a clear <strong>phase</strong>, where it is in the cycle, and a <strong>radius</strong>, how strongly the cycle shows. So at any moment we can simply ask where the brain is on each of its cycles.</p>
+    </div>
+  </section>
+
+  <!-- 4. Findings -->
+  <section class="ex-section" id="found">
+    <div class="ex-text ex-reveal">
+      <p class="ex-step"><span>04</span> Hidden cycles in every brain</p>
+      <figure class="ex-card ex-figure--full ex-reveal">
+        <canvas class="ex-cohort" data-cohort aria-label="Share of recordings with at least each number of modes"></canvas>
+        <figcaption>Share of recordings with at least each number of modes.</figcaption>
+      </figure>
+      <p>Is this just one lucky brain? To find out, we ran von Mises Laplacian eigenmaps on all 1,416 recordings. Every recording had at least one mode, almost all had two, and nearly half had six. Movies brought out slightly more modes than rest. Because every recording takes the same form, each one can be studied on its own and also compared directly with the others.</p>
+    </div>
+  </section>
+
+  <section class="ex-section" id="meaning" data-findings>
+    <div class="ex-text ex-reveal">
+      <p class="ex-step"><span>05</span> What the cycles tell us</p>
+      <figure class="ex-card ex-reveal">
+        <div class="ex-toggles">
+          <div class="ex-toggle" role="group" aria-label="Mode">
+            <button type="button" data-mode="1" aria-pressed="true">Mode 1</button>
+            <button type="button" data-mode="2" aria-pressed="false">Mode 2</button>
+          </div>
+          <div class="ex-toggle" role="group" aria-label="What the people were doing">
+            <button type="button" data-coupling-condition="rest" aria-pressed="true">Rest</button>
+            <button type="button" data-coupling-condition="movie" aria-pressed="false">Movie</button>
+          </div>
+          <div class="ex-toggle" role="group" aria-label="Average or participant">
+            <button type="button" data-coupling-view="average" aria-pressed="true">Average</button>
+            <button type="button" data-coupling-view="people" aria-pressed="false">Participant</button>
+          </div>
+        </div>
+        <div class="ex-controls is-off" data-people inert>
+          <button class="ex-play" type="button" data-people-play data-playing="true" aria-label={text.pause} data-label-play={text.play} data-label-pause={text.pause}>
+            <svg class="ex-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+            <svg class="ex-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"></path></svg>
+          </button>
+          <input class="ex-range" type="range" min="0" max="176" value="0" data-people-index aria-label="Which participant" />
+          <span class="ex-time" data-people-label></span>
+        </div>
+        <canvas class="ex-brain ex-brain--card" data-coupling-brain aria-label="The brain coloured by how closely each network follows the mode"></canvas>
+        <div class="ex-coupling-bars" data-coupling-bars></div>
+        <figcaption>How closely each network follows the mode. Whiskers show the spread between the 177 participants (± one standard deviation) around their average. Switch to Participant to step through them.</figcaption>
+      </figure>
+      <p>A tidy representation of the brain’s activity is only useful if it tells us something about the brain. To check, we measured the <strong>coupling</strong> between each network and each mode, how closely the network’s synchrony rises and falls with the strength of the mode. We averaged it over each participant’s recordings, and then across all 177 participants.</p>
+      <p>Brains differ a lot from person to person, and even from one recording to the next (Finn et al., 2015; Noble et al., 2019), so a wide spread between participants is expected. What we look for is the pattern that holds on average.</p>
+      <h3>Mode 1, the whole brain in step</h3>
+      <p>The first mode tracks how in step the whole brain is, and is strongest when all regions rise and fall together. The sensory and attention networks follow it most closely, and the networks for emotion, planning and inner thought least, broadly like the brain’s processing hierarchy, from the senses to abstract thought.</p>
+      <h3>Mode 2, the default mode network</h3>
+      <p>In most recordings, the second mode is a separate cycle that takes turns with the first. At rest, the default mode network, the network for inner thought, is the only one that clearly follows it. During a movie, that link fades, as if the film pulls the network away.</p>
+      <h3>A shared pattern that shifts with the condition</h3>
+      <p>On average, the networks couple to the modes in a clear pattern, and that pattern changes between rest and movie. This suggests that von Mises Laplacian eigenmaps captures meaningful structure in the brain’s activity, worth probing further.</p>
+    </div>
+  </section>
+
+  <section class="ex-closing ex-reveal" id="answer">
+    <p class="ex-step"><span>06</span> Back to the question</p>
+    <h2>So, what state is your brain in right now?</h2>
+    <p>With von Mises Laplacian eigenmaps, the state your brain is in at any moment can be described simply, as where it is on each of a few cycles and how strongly each cycle shows. The same description works for every recording, and it carries meaningful information about the brain, worth exploring further.</p>
+    <p>Because the leading cycles turn in a steady, predictable way, a natural next step is to use them to learn the rules that move the brain state, for example with machine learning methods that find equations directly from data (Brunton et al., 2016). This could help bridge the gap between analysing the brain and modelling it, a central open problem in neuroscience (Duncker &amp; Sahani, 2021).</p>
+  </section>
+
+</div>
+
+<script>
+  import { initVmleExplainer } from '../../explainers/vmle/main';
+  initVmleExplainer();
+
+  // Text flows around each figure. Two rules keep it tidy:
+  // 1. A paragraph that would start beside a figure and run on below it is moved wholly below
+  //    it, so no paragraph is split across two widths.
+  // 2. The figure's width is chosen (within a range) so the text beside it ends as close as
+  //    possible to the figure's bottom, leaving little empty space next to it.
+  // Offsets (not screen boxes) are used so the reveal animation's shift doesn't matter.
+  const WIDTHS = [44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64];
+  const PREFERRED = 55;
+
+  const blocksOf = (text: HTMLElement, figure: HTMLElement) =>
+    [...text.children].filter((el): el is HTMLElement => el !== figure && el.tagName !== 'FIGURE');
+
+  /** Moves a split paragraph below the figure; returns the empty height left beside the figure. */
+  const keepParagraphsWhole = (figure: HTMLElement, blocks: HTMLElement[]) => {
+    blocks.forEach((el) => (el.style.clear = ''));
+    const bottom = figure.offsetTop + figure.offsetHeight;
+    // The figure's bottom margin counts too: text there still wraps beside it.
+    const reach = bottom + parseFloat(getComputedStyle(figure).marginBottom);
+    let textEnd = figure.offsetTop;
+    for (const el of blocks) {
+      if (el.offsetTop >= reach) break;
+      if (el.offsetTop + el.offsetHeight > reach + 4) {
+        el.style.clear = 'right';
+        break;
+      }
+      textEnd = el.offsetTop + el.offsetHeight;
+    }
+    // A figure hanging below the text looks worse than one ending a little above it.
+    return bottom > textEnd ? (bottom - textEnd) * 2 : textEnd - bottom;
+  };
+
+  const fit = (text: HTMLElement) => {
+    const figure = text.querySelector<HTMLElement>(':scope > figure');
+    if (!figure) return;
+    const blocks = blocksOf(text, figure);
+    figure.style.width = '';
+    if (getComputedStyle(figure).float === 'none') {
+      blocks.forEach((el) => (el.style.clear = ''));
+      return;
+    }
+    let best = { score: Infinity, width: PREFERRED };
+    for (const width of WIDTHS) {
+      figure.style.width = `${width}%`;
+      const score = keepParagraphsWhole(figure, blocks) + Math.abs(width - PREFERRED) * 2;
+      if (score < best.score) best = { score, width };
+    }
+    figure.style.width = `${best.width}%`;
+    keepParagraphsWhole(figure, blocks);
+    fitted.set(figure, figure.offsetHeight);
+  };
+  const fitted = new WeakMap<HTMLElement, number>();
+
+  const texts = [...document.querySelectorAll<HTMLElement>('.ex-section .ex-text')];
+  let lastWidth = 0;
+  const relayout = () => {
+    lastWidth = window.innerWidth;
+    texts.forEach(fit);
+  };
+  let pending = 0;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === lastWidth) return;
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(relayout);
+  });
+  relayout();
+  document.fonts?.ready.then(relayout);
+
+  // Figures fill in as their data loads; fit again when one changes height on its own
+  // (not from the fitting itself, which ends at the height it recorded). Once a reader has
+  // used a figure, it is left alone so it never jumps under their hand.
+  const touched = new WeakSet<Element>();
+  const grown = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const figure = entry.target as HTMLElement;
+      const height = fitted.get(figure);
+      if (touched.has(figure)) continue;
+      if (height !== undefined && Math.abs(figure.offsetHeight - height) > 2) {
+        requestAnimationFrame(() => fit(figure.parentElement as HTMLElement));
+      }
+    }
+  });
+  texts.forEach((text) => {
+    const figure = text.querySelector(':scope > figure');
+    if (!figure) return;
+    grown.observe(figure);
+    ['pointerdown', 'keydown'].forEach((type) => figure.addEventListener(type, () => touched.add(figure), { once: true }));
+  });
+</script>
+
+<style>
+  .explainer {
+    --ex-width: min(calc(100% - (var(--page-gutter) * 2)), 1280px);
+    --ex-mode: #2a8c86;
+    --ex-accent: #c2185b;
+    --ex-card: color-mix(in srgb, var(--surface) 45%, var(--background));
+    position: relative;
+    padding-bottom: clamp(4rem, 8vw, 8rem);
+  }
+
+  .explainer h1,
+  .explainer h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    letter-spacing: var(--tracking-display);
+  }
+
+  .explainer h1,
+  .explainer .ex-hero-title {
+    margin: 0 0 1.75rem;
+    font-size: clamp(3rem, 6.4vw, 6.25rem);
+    line-height: 0.98;
+  }
+
+  .explainer h2 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2.1rem, 3.6vw, 3.4rem);
+    line-height: 1.04;
+  }
+
+  .explainer h3 {
+    margin: 2rem 0 0.6rem;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.45rem;
+    font-weight: 400;
+    letter-spacing: var(--tracking-heading);
+    line-height: 1.2;
+  }
+
+  .explainer p {
+    margin: 0 0 1.1rem;
+    max-width: 36rem;
+    font-size: 1.07rem;
+    line-height: 1.7;
+  }
+
+  .ex-hero,
+  .ex-section,
+  .ex-closing,
+  .ex-paper {
+    width: var(--ex-width);
+    margin: 0 auto;
+  }
+
+  /* Chapters: a quiet column of dots on wide screens. */
+  .ex-chapters {
+    position: fixed;
+    top: 50%;
+    right: clamp(0.75rem, 1.5vw, 1.75rem);
+    z-index: 5;
+    display: none;
+    flex-direction: column;
+    gap: 0.9rem;
+    transform: translateY(-50%);
+  }
+
+  .ex-chapters a {
+    position: relative;
+    width: 0.6rem;
+    height: 0.6rem;
+    border: 1.5px solid var(--muted);
+    border-radius: 50%;
+    transition: background 200ms ease, transform 200ms ease;
+  }
+
+  .ex-chapters a span {
+    position: absolute;
+    top: 50%;
+    right: 1.3rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.4rem;
+    color: var(--background);
+    background: var(--text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(4px, -50%);
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  .ex-chapters a:hover span,
+  .ex-chapters a:focus-visible span {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  .ex-chapters a.is-active {
+    background: var(--text);
+    border-color: var(--text);
+    transform: scale(1.25);
+  }
+
+  @media (min-width: 1300px) {
+    .ex-chapters {
+      display: flex;
+    }
+  }
+
+  /* Gentle entrance as each part scrolls into view. */
+  .ex-reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 700ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .ex-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ex-reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* The question. */
+  .ex-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(1rem, 4vw, 4rem);
+    padding: clamp(1rem, 2.5vw, 2rem) 0 0;
+  }
+
+  .ex-kicker {
+    color: var(--muted);
+    font-size: 0.78rem !important;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .ex-lede {
+    color: var(--muted);
+    font-size: clamp(1.12rem, 1rem + 0.4vw, 1.32rem) !important;
+  }
+
+  .ex-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .ex-button {
+    min-height: 2.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1.3rem;
+    border: 1px solid var(--text);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+
+  .ex-button:hover {
+    transform: translateY(-1px);
+  }
+
+  .ex-button--primary,
+  .ex-button:hover {
+    color: var(--background);
+    background: var(--text);
+  }
+
+  .ex-button svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ex-hero-figure {
+    position: relative;
+    margin: 0;
+  }
+
+  .ex-hero-figure::before {
+    content: '';
+    position: absolute;
+    inset: 6% 4%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--surface) 90%, transparent), transparent);
+  }
+
+  .ex-brain {
+    width: 100%;
+    aspect-ratio: 1.2;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .ex-brain:active,
+  .ex-space:active {
+    cursor: grabbing;
+  }
+
+  figcaption,
+  .ex-hero-figure figcaption {
+    text-align: center;
+  }
+
+  /* Chapters: the label on top, then the figure on the right with the text flowing around
+     it and across the full width below it. Every chapter has the same spacing. */
+  .ex-section,
+  .ex-closing {
+    padding: clamp(3rem, 6vw, 5.5rem) 0;
+  }
+
+  .ex-text {
+    display: flow-root;
+  }
+
+  .ex-section p,
+  .ex-closing p {
+    max-width: none;
+  }
+
+  .ex-text > figure {
+    float: right;
+    width: 55%;
+    margin: 0.25rem 0 2rem clamp(2rem, 4vw, 4rem);
+  }
+
+  /* A figure on its own row, with the text below it. */
+  .ex-text > figure.ex-figure--full {
+    float: none;
+    width: 100%;
+    margin: 0 0 2rem;
+  }
+
+  .ex-step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem !important;
+    color: var(--muted);
+    font-size: 0.8rem !important;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .ex-step span {
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    color: var(--background);
+    background: var(--text);
+    letter-spacing: 0.04em;
+  }
+
+  .ex-red { color: #c0392b; font-weight: 600; }
+  .ex-blue { color: #3467b5; font-weight: 600; }
+  .ex-g1 { color: #3a6fb5; }
+  .ex-g2 { color: #8a4fc4; }
+  .ex-g3 { color: #c23b3b; }
+  .ex-x { color: var(--ex-accent); font-family: Georgia, serif; font-weight: 600; }
+
+  :global(:root[data-theme='dark']) .ex-red { color: #f08070; }
+  :global(:root[data-theme='dark']) .ex-blue,
+  :global(:root[data-theme='dark']) .ex-g1 { color: #8db4ea; }
+  :global(:root[data-theme='dark']) .ex-g2 { color: #c39af0; }
+  :global(:root[data-theme='dark']) .ex-g3 { color: #f08a80; }
+  :global(:root[data-theme='dark']) .ex-x { color: #f06292; }
+
+  .ex-card {
+    min-width: 0;
+    margin: 0;
+    padding: clamp(1.1rem, 2.5vw, 2rem);
+    border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+    border-radius: 1.5rem;
+    background: var(--ex-card);
+  }
+
+  .ex-card figcaption {
+    margin-bottom: 0;
+  }
+
+  .ex-cohort + figcaption {
+    margin-top: 1.5rem;
+  }
+
+  .ex-coupling-bars + figcaption {
+    margin-top: 1.75rem;
+  }
+
+  .ex-controls[hidden] {
+    display: none;
+  }
+
+  .ex-controls,
+  .ex-kappa-top,
+  .ex-toggles {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .ex-play {
+    width: 2.9rem;
+    height: 2.9rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--background);
+    background: var(--text);
+    cursor: pointer;
+  }
+
+  .ex-play svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: currentColor;
+  }
+
+  .ex-play .ex-icon-pause,
+  .ex-play[data-playing='false'] .ex-icon-play {
+    display: block;
+  }
+
+  .ex-play .ex-icon-play,
+  .ex-play[data-playing='false'] .ex-icon-pause {
+    display: none;
+  }
+
+  .ex-range {
+    flex: 1 1 10rem;
+    min-width: 8rem;
+    accent-color: var(--ex-accent);
+    cursor: pointer;
+  }
+
+  .ex-time {
+    min-width: 6.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ex-toggle {
+    display: inline-flex;
+    flex-wrap: wrap;
+    padding: 0.2rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--background);
+  }
+
+  .ex-toggle button {
+    padding: 0.45rem 0.95rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+
+  .ex-toggle button:hover {
+    color: var(--text);
+  }
+
+  .ex-toggle button[aria-pressed='true'] {
+    color: var(--background);
+    background: var(--text);
+  }
+
+  /* The state-space layers: separate on/off buttons, centred. */
+  .ex-layers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .ex-layers button {
+    padding: 0.45rem 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--background);
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+
+  .ex-layers button:hover {
+    color: var(--text);
+  }
+
+  .ex-layers button[aria-pressed='true'] {
+    border-color: var(--text);
+    color: var(--background);
+    background: var(--text);
+  }
+
+  .ex-traces {
+    width: 100%;
+    height: 15rem;
+    display: block;
+    margin-top: 1rem;
+  }
+
+  .ex-brain--card {
+    aspect-ratio: 1.45;
+  }
+
+  .ex-networks {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.95rem;
+  }
+
+  .ex-networks li {
+    display: grid;
+    grid-template-columns: 0.7rem 9.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.6rem;
+    color: var(--muted);
+  }
+
+  .ex-networks li::before {
+    content: '';
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--dot);
+    transform: translateY(0.05rem);
+  }
+
+  .ex-networks strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .ex-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin: -0.25rem 0 1rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .ex-legend i {
+    width: 7rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2c5cb8, #ede6cc, #cc3829);
+  }
+
+  .ex-group-traces {
+    width: 100%;
+    height: 7.5rem;
+    display: block;
+  }
+
+  .ex-space-wrap {
+    position: relative;
+  }
+
+  .ex-space {
+    width: 100%;
+    aspect-ratio: 1.3;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .ex-space-labels {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ex-space-labels :global(.space-label) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .ex-space-labels :global(.space-label--point) {
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    font-style: italic;
+  }
+
+
+
+
+
+
+
+
+  .ex-slider {
+    display: grid;
+    gap: 0.4rem;
+    margin: 1.25rem 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .ex-slider--kappa {
+    flex: 1 1 18rem;
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+  }
+
+  .ex-slider--kappa output {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ex-slider-ends {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  .ex-order {
+    margin: 0.75rem 0 0.25rem !important;
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 3.2vw, 2.8rem) !important;
+    line-height: 1.1 !important;
+  }
+
+  .ex-panel-label {
+    margin: 0 0 0.5rem !important;
+    color: var(--muted);
+    font-size: 0.72rem !important;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .ex-matrix + .ex-panel-label {
+    margin-top: 1.5rem !important;
+  }
+
+  .ex-kappa-caption {
+    min-height: 3.4em;
+    color: var(--muted);
+  }
+
+  .ex-kappa-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: start;
+  }
+
+  .ex-condition-top {
+    margin: 0 auto 1rem;
+  }
+
+  .ex-matrix {
+    width: 100%;
+    aspect-ratio: 1;
+    display: block;
+    border-radius: 0.6rem;
+  }
+
+  .ex-strip {
+    width: 100%;
+    height: 4.25rem;
+    display: block;
+    margin-top: 0.75rem;
+  }
+
+  .ex-stack {
+    width: 100%;
+    height: clamp(28rem, 36vw, 31rem);
+    display: block;
+  }
+
+  .ex-cohort {
+    width: 100%;
+    height: 17rem;
+    display: block;
+  }
+
+  .ex-coupling-bars {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.5rem 0 0.25rem;
+  }
+
+  .ex-coupling-bars :global(.coupling-row) {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr) 5.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .ex-coupling-bars :global(.coupling-name) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+  }
+
+  .ex-coupling-bars :global(.coupling-name--global) {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .ex-coupling-bars :global(.coupling-name i) {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .ex-coupling-bars :global(.coupling-track) {
+    position: relative;
+    height: 1.1rem;
+  }
+
+  /* The scale's baseline, a zero mark, the mean as a bar and ±1 s.d. as a whisker. */
+  .ex-coupling-bars :global(.coupling-track)::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 0.55rem;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: var(--border);
+  }
+
+  .ex-coupling-bars :global(.coupling-zero) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--muted);
+    opacity: 0.6;
+  }
+
+  .ex-coupling-bars :global(.coupling-fill) {
+    position: absolute;
+    top: 50%;
+    height: 0.55rem;
+    transform: translateY(-50%);
+    border-radius: 2px;
+    transition: left 400ms ease, width 400ms ease;
+  }
+
+  .ex-coupling-bars :global(.coupling-spread) {
+    position: absolute;
+    top: 50%;
+    height: 0.7rem;
+    transform: translateY(-50%);
+    border-left: 1.5px solid var(--text);
+    border-right: 1.5px solid var(--text);
+    background: linear-gradient(var(--text), var(--text)) center / 100% 1.5px no-repeat;
+    opacity: 0.75;
+    transition: left 400ms ease, width 400ms ease;
+  }
+
+  .ex-coupling-bars :global(.coupling-mean) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--text);
+    transition: left 400ms ease;
+  }
+
+  .ex-coupling-bars :global(.coupling-value small) {
+    color: var(--muted);
+    font-size: 0.78em;
+  }
+
+  .ex-controls.is-off {
+    visibility: hidden;
+  }
+
+  .ex-coupling-bars :global(.coupling-value) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+
+  .explainer .ex-quote {
+    max-width: 58rem;
+    margin-bottom: 1.5rem;
+    font-family: Georgia, serif;
+    font-size: clamp(1.6rem, 2.8vw, 2.6rem);
+    line-height: 1.25;
+    letter-spacing: var(--tracking-heading);
+  }
+
+  /* The paper. */
+  .ex-paper {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    padding: clamp(2rem, 5vw, 4rem);
+    border-radius: 1.75rem;
+    color: var(--background);
+    background: var(--text);
+    scroll-margin-top: 2rem;
+  }
+
+  .ex-paper .ex-kicker,
+  .ex-paper .ex-affiliation {
+    color: color-mix(in srgb, var(--background) 75%, transparent);
+  }
+
+  .ex-paper h2 {
+    max-width: 52rem;
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+  }
+
+  .ex-authors {
+    margin-bottom: 0.2rem !important;
+    font-weight: 600;
+  }
+
+  .ex-affiliation {
+    font-size: 0.92rem !important;
+  }
+
+  .ex-paper .ex-button {
+    border-color: var(--background);
+  }
+
+  .ex-paper .ex-button--primary,
+  .ex-paper .ex-button:hover {
+    color: var(--text);
+    background: var(--background);
+  }
+
+  .ex-cite {
+    margin-top: 2rem;
+    border-top: 1px solid color-mix(in srgb, var(--background) 25%, transparent);
+  }
+
+  .ex-cite-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    padding-top: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .explainer .ex-cite-title {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .ex-cite pre {
+    max-width: 100%;
+    margin: 0;
+    padding: 1.25rem;
+    overflow-x: auto;
+    border-radius: 0.9rem;
+    background: color-mix(in srgb, var(--background) 10%, transparent);
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 1080px) {
+    .ex-hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ex-text > figure {
+      float: none;
+      width: 100%;
+      margin: 0 0 2rem;
+    }
+
+    .ex-hero {
+      min-height: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ex-kappa-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ex-stack {
+      height: 30rem;
+    }
+
+    .ex-space {
+      aspect-ratio: 0.95;
+    }
+
+    .ex-coupling-bars :global(.coupling-row) {
+      grid-template-columns: 8.5rem minmax(0, 1fr) 4.6rem;
+    }
+
+    .ex-traces {
+      height: 16rem;
+    }
+  }
+</style>

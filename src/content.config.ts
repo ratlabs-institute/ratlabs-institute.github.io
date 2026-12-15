@@ -30,11 +30,15 @@ const research = defineCollection({
     code: z.string().optional(),
     citeKey: z.string().optional(),
     relatedProject: z.string().optional(),
+    // An interactive guide shown above a paper's page (src/components/explainers/).
+    explainer: z.enum(['vmle']).optional(),
     cover: z.string().optional(),
     coverDark: z.string().optional(),
     thumbnail: z.string().optional(),
     thumbnailDark: z.string().optional(),
     coverFit: z.enum(['full', 'contained']).default('full'),
+    // Show the turning 3D brain (src/explainers/vmle/coverBrain.ts) in place of the cover image.
+    coverBrain: z.boolean().default(false),
   }),
 });
 

@@ -2,7 +2,7 @@
 language: en
 kind: research
 title: "Quantom"
-description: "Research and development of general quantum algorithms for constraint satisfaction and optimisation."
+description: "Research and development of quantum-based optimisation algorithms."
 status: current
 order: 3
 cover: /images/research/quantom/rubiks-cube-centered.jpg
@@ -13,5 +13,8 @@ topics:
   - "Optimisation"
 ---
 
-Research and development of general quantum algorithms for constraint satisfaction and optimisation using many-body quantum dynamics and ground-state methods.
-The goal of this project is to reduce the time and cost of solving complex optimisation problems specifically utilising principles from quantum physics.
+Research and development of quantum-based optimisation algorithms.
+
+The goal of this project is twofold.
+First, to build better tools for solving constraint and optimisation problems, for example in scheduling, timetabling and resource allocation.
+Second, to explore how quantum-based algorithms can solve such problems, and to develop tools that run on both classical and quantum computers.

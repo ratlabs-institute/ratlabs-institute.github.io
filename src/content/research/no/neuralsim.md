@@ -2,18 +2,17 @@
 language: no
 kind: research
 title: "NeuralSim"
-description: "Biologisk inspirerte kunstige nevrale systemer for kontinuerlig læring."
+description: "Å bygge bro mellom kunstig og naturlig intelligens."
 status: current
 order: 2
 cover: /images/research/neuralsim/kasparov-vs-deep-blue-screens.jpg
 thumbnail: /images/research/neuralsim/kasparov-vs-deep-blue.jpg
 translationKey: neuralsim
 topics:
-  - "Kunstige nevrale systemer"
-  - "Nevral simulering"
-  - "Maskinlæring"
-  - "Kontinuerlig læring"
+  - "Kunstig intelligens"
+  - "Naturlig intelligens"
+  - "Informasjonssystemer"
 ---
 
 Studie av hvordan funksjoner fra biologiske informasjonssystemer, som hjernen, kan integreres i kunstige nevrale systemer.
-Målet med prosjektet er å utforske og flytte grensene for algoritmer for kontinuerlig læring innen kunstig intelligens.
+Målet med prosjektet er å gradvis bygge bro mellom kunstig og naturlig intelligens.

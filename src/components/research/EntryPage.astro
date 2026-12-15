@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AcademicPage from './AcademicPage.astro';
+import VmleExplainer from '../explainers/VmleExplainer.astro';
 import {
   academicHref,
   academicSlug,
@@ -34,6 +35,8 @@ const relatedPapers = allEntries
   .sort((a, b) => a.data.order - b.data.order);
 const project = parentProject(entry, allEntries);
 const { Content } = await render(entry);
+// The interactive guide is written in English only so far.
+const explainer = entry.data.explainer === 'vmle' && language === 'en';
 ---
 
 <BaseLayout
@@ -43,7 +46,11 @@ const { Content } = await render(entry);
   description={entry.data.description}
   alternateLanguageUrl={translation ? academicHref(translation) : `/${alternate}/`}
 >
-  <AcademicPage entry={entry} language={language} relatedPapers={relatedPapers} project={project}>
-    <Content />
-  </AcademicPage>
+  {explainer ? (
+    <VmleExplainer entry={entry} project={project} />
+  ) : (
+    <AcademicPage entry={entry} language={language} relatedPapers={relatedPapers} project={project}>
+      <Content />
+    </AcademicPage>
+  )}
 </BaseLayout>
