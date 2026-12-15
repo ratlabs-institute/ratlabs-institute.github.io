@@ -267,10 +267,11 @@ export function createStateSpace(root: HTMLElement, story: any, labels: string[]
     const span = 120;
     const now = timeline.time;
     const start = now - span * 0.75;
-    const left = 130;
+    context.font = '600 12px Inter, system-ui, sans-serif';
+    // Room for the longest label, so a longer translation never runs into the traces.
+    const left = Math.max(130, ...labels.map((label) => context.measureText(label).width + 16));
     const plotWidth = width - left - 8;
     const rowHeight = height / 3;
-    context.font = '600 12px Inter, system-ui, sans-serif';
     context.textBaseline = 'middle';
     axes.forEach((series, row) => {
       const middle = rowHeight * (row + 0.5);

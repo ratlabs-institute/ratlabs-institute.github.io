@@ -13,42 +13,163 @@ interface Props {
 const { entry, project } = Astro.props;
 const byline = affiliationList(entry);
 const bibtex = paperBibtex(entry, Astro.site);
-const status = entry.data.status === 'preprint' ? 'Preprint' : entry.data.status === 'published' ? 'Published' : 'Draft';
+// The page is written in English and Norwegian. Short labels are in `t` below; longer
+// text sits in the markup, with the Norwegian version first in each `{no ? … : …}`.
+const no = entry.data.language === 'no';
 
-const text = {
-  play: 'Play',
-  pause: 'Pause',
-  groups: ['Sensory/attention', 'Control & limbic', 'Default mode'],
-  globalSync: 'Whole-brain synchrony',
-  mode: 'Mode',
-  found: 'Passes both tests against scrambled data',
-  notFound: 'Not distinguishable from scrambled data',
-  orderOne: '{n} mode found',
-  order: '{n} modes found',
-  orderShort: 'order {n}',
-  kappaCaptions: [
-    'Too strict. Hardly any moments count as neighbours, so nothing shows yet.',
-    'The first modes appear, and the dots start going round in circles.',
-    'More modes appear, each on its own disc.',
-    'Six modes, so the brain state is now described by six turning cycles.',
-  ],
-  cohort: { rest: 'Rest', movie: 'Movie' },
+const labels = {
+  en: {
+    status: { preprint: 'Preprint', published: 'Published', draft: 'Draft' },
+    chapters: ['The question', 'The paper', '1 · Listening', '2 · Brain state', '3 · Hidden cycles', '4 · Everyone', '5 · Meaning', '6 · Wrapping up'],
+    chaptersLabel: 'Chapters',
+    downloadPdf: 'Download PDF',
+    readOnline: 'Read in the browser',
+    code: 'Code',
+    project: (title: string) => `${title} project`,
+    cite: 'Cite this paper',
+    copy: 'Copy BibTeX',
+    copied: 'Copied',
+    heroBrain: 'A 3D brain with its seven networks in colour',
+    steps: ['Listening to the brain', 'The brain as a particle', 'Finding the brain’s hidden cycles', 'Hidden cycles in every brain', 'What the cycles tell us', 'Wrapping up'],
+    listenBrain: "The brain coloured by each network's activity",
+    lessActive: 'less active',
+    moreActive: 'more active',
+    timeInRecording: 'Time in the recording',
+    whatDoing: 'What the person is doing',
+    rest: 'Rest',
+    movie: 'Movie',
+    traces: "The last 90 seconds of each network's activity",
+    whichRecording: 'Which recording',
+    groupTraces: 'The three signals over time',
+    space: 'The brain state as a point in 3D space. Drag to turn it.',
+    whatToShow: 'What to show',
+    layers: ['Brain state', 'Trajectory', 'Moments', 'State space'],
+    stricter: 'stricter',
+    looser: 'looser',
+    neighbours: 'Neighbours',
+    matrix: 'Which moments count as neighbours: each pixel compares two moments, and stronger colour means more alike',
+    modesFound: 'Modes found',
+    strip: 'Modes found as kappa grows',
+    stack: 'The six candidate modes, each turning on its own disc; the real ones light up',
+    cohort: 'Share of recordings with at least each number of modes',
+    cohortCaption: 'Share of recordings with at least each number of modes.',
+    mode: 'Mode',
+    whatPeopleDoing: 'What the people were doing',
+    averageOrParticipant: 'Average or participant',
+    average: 'Average',
+    participant: 'Participant',
+    whichParticipant: 'Which participant',
+    couplingBrain: 'The brain coloured by how closely each network follows the mode',
+    couplingCaption: 'How closely each network follows the mode. Whiskers show the spread between the 177 participants (± one standard deviation) around their average. Switch to Participant to step through them.',
+  },
+  no: {
+    status: { preprint: 'Preprint', published: 'Publisert', draft: 'Utkast' },
+    chapters: ['Spørsmålet', 'Artikkelen', '1 · Å lytte', '2 · Hjernetilstand', '3 · Skjulte sykluser', '4 · Alle', '5 · Betydning', '6 · Oppsummering'],
+    chaptersLabel: 'Kapitler',
+    downloadPdf: 'Last ned PDF',
+    readOnline: 'Les i nettleseren',
+    code: 'Kode',
+    project: (title: string) => `${title}-prosjektet`,
+    cite: 'Siter artikkelen',
+    copy: 'Kopier BibTeX',
+    copied: 'Kopiert',
+    heroBrain: 'En 3D-hjerne med de sju nettverkene i farger',
+    steps: ['Vi lytter til hjernen', 'Hjernen som en partikkel', 'Hjernens skjulte sykluser', 'Skjulte sykluser i alle hjerner', 'Hva syklusene forteller oss', 'Oppsummering'],
+    listenBrain: 'Hjernen farget etter aktiviteten i hvert nettverk',
+    lessActive: 'mindre aktiv',
+    moreActive: 'mer aktiv',
+    timeInRecording: 'Tid i målingen',
+    whatDoing: 'Hva deltakeren gjør',
+    rest: 'Hvile',
+    movie: 'Film',
+    traces: 'De siste 90 sekundene av aktiviteten i hvert nettverk',
+    whichRecording: 'Hvilken måling',
+    groupTraces: 'De tre signalene over tid',
+    space: 'Hjernetilstanden som et punkt i et 3D-rom. Dra for å snu den.',
+    whatToShow: 'Hva som vises',
+    layers: ['Hjernetilstand', 'Bane', 'Øyeblikk', 'Tilstandsrom'],
+    stricter: 'strengere',
+    looser: 'løsere',
+    neighbours: 'Naboer',
+    matrix: 'Hvilke øyeblikk som regnes som naboer: hver piksel sammenligner to øyeblikk, og sterkere farge betyr likere',
+    modesFound: 'Moder funnet',
+    strip: 'Moder funnet etter hvert som kappa øker',
+    stack: 'De seks kandidatmodene, som hver roterer på sin egen skive; de ekte lyser opp',
+    cohort: 'Andel målinger med minst hvert antall moder',
+    cohortCaption: 'Andel målinger med minst hvert antall moder.',
+    mode: 'Mode',
+    whatPeopleDoing: 'Hva deltakerne gjorde',
+    averageOrParticipant: 'Gjennomsnitt eller deltaker',
+    average: 'Gjennomsnitt',
+    participant: 'Deltaker',
+    whichParticipant: 'Hvilken deltaker',
+    couplingBrain: 'Hjernen farget etter hvor tett hvert nettverk følger moden',
+    couplingCaption: 'Hvor tett hvert nettverk følger moden. Strekene viser spredningen mellom de 177 deltakerne (± ett standardavvik) rundt gjennomsnittet. Velg Deltaker for å gå gjennom dem én etter én.',
+  },
 };
+const t = no ? labels.no : labels.en;
+const status = entry.data.status === 'preprint' ? t.status.preprint : entry.data.status === 'published' ? t.status.published : t.status.draft;
 
-const chapters = [
-  ['question', 'The question'],
-  ['paper', 'The paper'],
-  ['listen', '1 · Listening'],
-  ['point', '2 · Brain state'],
-  ['cycles', '3 · Hidden cycles'],
-  ['found', '4 · Everyone'],
-  ['meaning', '5 · Meaning'],
-  ['answer', '6 · The answer'],
-];
+// Labels the figures draw themselves, passed to the scripts.
+const text = no
+  ? {
+      play: 'Spill av',
+      pause: 'Pause',
+      groups: ['Sansing/oppmerksomhet', 'Kontroll og limbisk', 'Default mode'],
+      globalSync: 'Synkroni i hele hjernen',
+      mode: 'Mode',
+      found: 'Består begge testene mot omstokkede data',
+      notFound: 'Kan ikke skilles fra omstokkede data',
+      orderOne: '{n} mode funnet',
+      order: '{n} moder funnet',
+      orderShort: 'orden {n}',
+      kappaCaptions: [
+        'For strengt. Nesten ingen øyeblikk regnes som naboer, så ingenting vises ennå.',
+        'De første modene dukker opp, og prikkene begynner å gå i sirkel.',
+        'Flere moder dukker opp, hver på sin egen skive.',
+        'Seks moder, så hjernetilstanden beskrives nå av seks roterende sykluser.',
+      ],
+      cohort: { rest: 'Hvile', movie: 'Film' },
+      time: 'tid',
+      person: 'Deltaker {i} av {n}',
+      networks: {
+        Vis: 'Visuelt',
+        SomMot: 'Somatomotorisk',
+        DorsAttn: 'Dorsal oppmerksomhet',
+        SalVentAttn: 'Salience',
+        Limbic: 'Limbisk',
+        Cont: 'Kontroll',
+        Default: 'Default mode',
+        Subcortex: 'Under hjernebarken',
+      },
+    }
+  : {
+      play: 'Play',
+      pause: 'Pause',
+      groups: ['Sensory/attention', 'Control & limbic', 'Default mode'],
+      globalSync: 'Whole-brain synchrony',
+      mode: 'Mode',
+      found: 'Passes both tests against scrambled data',
+      notFound: 'Not distinguishable from scrambled data',
+      orderOne: '{n} mode found',
+      order: '{n} modes found',
+      orderShort: 'order {n}',
+      kappaCaptions: [
+        'Too strict. Hardly any moments count as neighbours, so nothing shows yet.',
+        'The first modes appear, and the dots start going round in circles.',
+        'More modes appear, each on its own disc.',
+        'Six modes, so the brain state is now described by six turning cycles.',
+      ],
+      cohort: { rest: 'Rest', movie: 'Movie' },
+      time: 'time',
+      person: 'Participant {i} of {n}',
+    };
+
+const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'meaning', 'answer'].map((id, index) => [id, t.chapters[index]]);
 ---
 
 <div class="explainer" data-vmle-explainer data-text={JSON.stringify(text)}>
-  <nav class="ex-chapters" aria-label="Chapters">
+  <nav class="ex-chapters" aria-label={t.chaptersLabel}>
     {chapters.map(([id, label]) => (
       <a href={`#${id}`} data-chapter={id}><span>{label}</span></a>
     ))}
@@ -57,11 +178,20 @@ const chapters = [
   <!-- The question -->
   <section class="ex-hero" id="question">
     <div class="ex-hero-text ex-reveal">
-      <h1 class="ex-hero-title">What state is your brain in right&nbsp;now?</h1>
-      <p class="ex-lede">Even when you’re doing nothing at all, your brain is busy. Its activity never stops shifting. Is that just noise, or is there order hidden in it?</p>
+      {no ? (
+        <>
+          <h1 class="ex-hero-title">Hvilken tilstand er hjernen din i akkurat&nbsp;nå?</h1>
+          <p class="ex-lede">Akkurat nå er hjernen din i en bestemt tilstand, mønsteret av aktivitet på tvers av alle områdene i den. Vi vet at hjernen er et svært organisert system, men å se denne organiseringen i aktiviteten har i flere tiår vært en av de store utfordringene i nevrovitenskapen. Så hvordan finner man den?</p>
+        </>
+      ) : (
+        <>
+          <h1 class="ex-hero-title">What state is your brain in right&nbsp;now?</h1>
+          <p class="ex-lede">At this very moment, your brain is in some state, the pattern of activity across all of its regions. We know the brain is a highly organised system, but seeing that organisation in its activity has been one of the big challenges in neuroscience for decades. So how do you find it?</p>
+        </>
+      )}
     </div>
     <figure class="ex-hero-figure">
-      <canvas class="ex-brain" data-hero-brain aria-label="A 3D brain with its seven networks in colour"></canvas>
+      <canvas class="ex-brain" data-hero-brain aria-label={t.heroBrain}></canvas>
     </figure>
   </section>
 
@@ -83,17 +213,17 @@ const chapters = [
       {entry.data.pdf && (
         <a class="ex-button ex-button--primary" href={entry.data.pdf} download>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
-          Download PDF
+          {t.downloadPdf}
         </a>
       )}
-      {entry.data.pdf && <a class="ex-button" href={entry.data.pdf} target="_blank" rel="noreferrer">Read in the browser</a>}
-      {entry.data.code && <a class="ex-button" href={entry.data.code} target="_blank" rel="noreferrer">Code</a>}
-      {project && <a class="ex-button" href={academicHref(project)}>{project.data.title} project</a>}
+      {entry.data.pdf && <a class="ex-button" href={entry.data.pdf} target="_blank" rel="noreferrer">{t.readOnline}</a>}
+      {entry.data.code && <a class="ex-button" href={entry.data.code} target="_blank" rel="noreferrer">{t.code}</a>}
+      {project && <a class="ex-button" href={academicHref(project)}>{t.project(project.data.title)}</a>}
     </div>
     <div class="ex-cite">
       <div class="ex-cite-head">
-        <p class="ex-cite-title">Cite this paper</p>
-        <button class="ex-button ex-copy" type="button" data-copy-bibtex>Copy BibTeX</button>
+        <p class="ex-cite-title">{t.cite}</p>
+        <button class="ex-button ex-copy" type="button" data-copy-bibtex data-copied={t.copied}>{t.copy}</button>
       </div>
       <pre><code id="ex-bibtex">{bibtex}</code></pre>
     </div>
@@ -102,137 +232,187 @@ const chapters = [
   <!-- 1. Measured activity -->
   <section class="ex-section" id="listen">
     <div class="ex-text ex-reveal">
-      <p class="ex-step"><span>01</span> Listening to the brain</p>
+      <p class="ex-step"><span>01</span> {t.steps[0]}</p>
       <figure class="ex-card ex-reveal">
-        <canvas class="ex-brain ex-brain--card" data-listen-brain aria-label="The brain coloured by each network's activity"></canvas>
-        <div class="ex-legend" aria-hidden="true"><span>less active</span><i></i><span>more active</span></div>
+        <canvas class="ex-brain ex-brain--card" data-listen-brain aria-label={t.listenBrain}></canvas>
+        <div class="ex-legend" aria-hidden="true"><span>{t.lessActive}</span><i></i><span>{t.moreActive}</span></div>
         <div class="ex-controls">
           <button class="ex-play" type="button" data-play aria-label={text.pause}>
             <svg class="ex-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
             <svg class="ex-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"></path></svg>
           </button>
-          <input class="ex-range" type="range" min="0" max="799" value="100" data-scrub aria-label="Time in the recording" />
+          <input class="ex-range" type="range" min="0" max="799" value="100" data-scrub aria-label={t.timeInRecording} />
           <span class="ex-time" data-clock>1:40</span>
         </div>
-        <div class="ex-toggle" role="group" aria-label="What the person is doing">
-          <button type="button" data-condition="rest" aria-pressed="true">Rest</button>
-          <button type="button" data-condition="movie" aria-pressed="false">Movie</button>
+        <div class="ex-toggle" role="group" aria-label={t.whatDoing}>
+          <button type="button" data-condition="rest" aria-pressed="true">{t.rest}</button>
+          <button type="button" data-condition="movie" aria-pressed="false">{t.movie}</button>
         </div>
-        <canvas class="ex-traces" data-network-traces aria-label="The last 90 seconds of each network's activity"></canvas>
+        <canvas class="ex-traces" data-network-traces aria-label={t.traces}></canvas>
       </figure>
-      <p>To study the brain, it is common to divide it into a set of <strong>regions</strong>, each associated with distinct functional roles. We can measure the <strong>activity</strong> of every region at the same time, and each measurement is a snapshot of the whole brain at that moment. Line the snapshots up, and you get a movie of a working brain.</p>
-      <p>Regions don’t work alone. They team up into <strong>networks</strong>, groups of regions, often spread across the brain, that tend to be active together and support larger processes than any single region. Throughout, we divide the cortex with the <strong>Schaefer 400-region parcellation</strong> (Schaefer et al., 2018) and group the regions with the seven <strong>Yeo networks</strong> (Yeo et al., 2011), a widely used map of the brain’s large-scale networks:</p>
-      <ul class="ex-networks">
-        <li style="--dot: #3d6db4"><strong>Visual</strong> vision</li>
-        <li style="--dot: #5b9bd5"><strong>Somatomotor</strong> touch and movement</li>
-        <li style="--dot: #2b8a8a"><strong>Dorsal attention</strong> focusing attention</li>
-        <li style="--dot: #46a98f"><strong>Salience</strong> noticing what matters</li>
-        <li style="--dot: #b28ad6"><strong>Limbic</strong> emotion and reward</li>
-        <li style="--dot: #8749c2"><strong>Control</strong> planning and staying on task</li>
-        <li style="--dot: #c43a3a"><strong>Default mode</strong> inner thought and memory</li>
-      </ul>
-      <p>The analysis also includes regions below the cortex (Tian et al., 2020), kept together as one extra group.</p>
-      <p>Here and in the illustrations that follow, we look at brain activity from one individual, recorded using functional magnetic resonance imaging (fMRI) in two conditions. In <strong>rest</strong>, they lie still, eyes open, looking at a cross on a screen. In <strong>movie</strong>, they watch short film clips. Only at the end do we turn to the full study, 1,416 recordings from 177 healthy young adults in the <strong>Human Connectome Project</strong> (Van Essen et al., 2013), 708 in each condition.</p>
+      {no ? (
+        <>
+          <p>For å studere hjernen er det vanlig å dele den inn i <strong>områder</strong>, som hver har sine egne funksjoner. Vi kan måle <strong>aktiviteten</strong> i alle områdene samtidig, og hver måling er et øyeblikksbilde av hele hjernen. Legg bildene etter hverandre, og du får en film av en hjerne i arbeid.</p>
+          <p>Områdene jobber ikke alene. De går sammen i <strong>nettverk</strong>, grupper av områder, ofte spredt over hele hjernen, som gjerne er aktive samtidig og står for større prosesser enn ett enkelt område kan. Gjennom hele siden deler vi hjernebarken inn med <strong>Schaefer-inndelingen i 400 områder</strong> (Schaefer mfl., 2018) og samler områdene i de sju <strong>Yeo-nettverkene</strong> (Yeo mfl., 2011), et mye brukt kart over hjernens store nettverk:</p>
+          <ul class="ex-networks">
+            <li style="--dot: #3d6db4"><strong>Visuelt</strong> syn</li>
+            <li style="--dot: #5b9bd5"><strong>Somatomotorisk</strong> berøring og bevegelse</li>
+            <li style="--dot: #2b8a8a"><strong>Dorsal oppmerksomhet</strong> å rette oppmerksomheten</li>
+            <li style="--dot: #46a98f"><strong>Salience</strong> å legge merke til det som betyr noe</li>
+            <li style="--dot: #b28ad6"><strong>Limbisk</strong> følelser og belønning</li>
+            <li style="--dot: #8749c2"><strong>Kontroll</strong> planlegging og å holde fokus</li>
+            <li style="--dot: #c43a3a"><strong>Default mode</strong> indre tanker og hukommelse</li>
+          </ul>
+          <p>Analysen tar også med områdene under hjernebarken (Tian mfl., 2020), samlet i én ekstra gruppe.</p>
+          <p>Her og i illustrasjonene som følger, ser vi på hjerneaktiviteten til én deltaker, målt med funksjonell magnetresonanstomografi (fMRI) i to situasjoner. I <strong>hvile</strong> ligger deltakeren stille med åpne øyne og ser på et kors på en skjerm. Under <strong>film</strong> ser deltakeren korte filmklipp. Først helt til slutt ser vi på hele studien, 1 416 målinger fra 177 friske unge voksne i <strong>Human Connectome Project</strong> (Van Essen mfl., 2013), 708 i hver situasjon.</p>
+        </>
+      ) : (
+        <>
+          <p>To study the brain, it is common to divide it into a set of <strong>regions</strong>, each associated with distinct functional roles. We can measure the <strong>activity</strong> of every region at the same time, and each measurement is a snapshot of the whole brain at that moment. Line the snapshots up, and you get a movie of a working brain.</p>
+          <p>Regions don’t work alone. They team up into <strong>networks</strong>, groups of regions, often spread across the brain, that tend to be active together and support larger processes than any single region. Throughout, we divide the cortex with the <strong>Schaefer 400-region parcellation</strong> (Schaefer et al., 2018) and group the regions with the seven <strong>Yeo networks</strong> (Yeo et al., 2011), a widely used map of the brain’s large-scale networks:</p>
+          <ul class="ex-networks">
+            <li style="--dot: #3d6db4"><strong>Visual</strong> vision</li>
+            <li style="--dot: #5b9bd5"><strong>Somatomotor</strong> touch and movement</li>
+            <li style="--dot: #2b8a8a"><strong>Dorsal attention</strong> focusing attention</li>
+            <li style="--dot: #46a98f"><strong>Salience</strong> noticing what matters</li>
+            <li style="--dot: #b28ad6"><strong>Limbic</strong> emotion and reward</li>
+            <li style="--dot: #8749c2"><strong>Control</strong> planning and staying on task</li>
+            <li style="--dot: #c43a3a"><strong>Default mode</strong> inner thought and memory</li>
+          </ul>
+          <p>The analysis also includes regions below the cortex (Tian et al., 2020), kept together as one extra group.</p>
+          <p>Here and in the illustrations that follow, we look at brain activity from one participant, recorded using functional magnetic resonance imaging (fMRI) in two conditions. In <strong>rest</strong>, they lie still, eyes open, looking at a cross on a screen. In <strong>movie</strong>, they watch short film clips. Only at the end do we turn to the full study, 1,416 recordings from 177 healthy young adults in the <strong>Human Connectome Project</strong> (Van Essen et al., 2013), 708 in each condition.</p>
+        </>
+      )}
     </div>
   </section>
 
   <!-- 2. State space -->
   <section class="ex-section" id="point" data-state-space>
     <div class="ex-text ex-reveal">
-      <p class="ex-step"><span>02</span> The brain as a particle</p>
+      <p class="ex-step"><span>02</span> {t.steps[1]}</p>
       <figure class="ex-card ex-reveal">
-        <div class="ex-toggle ex-condition-top" role="group" aria-label="Which recording">
-          <button type="button" data-condition="rest" aria-pressed="true">Rest</button>
-          <button type="button" data-condition="movie" aria-pressed="false">Movie</button>
+        <div class="ex-toggle ex-condition-top" role="group" aria-label={t.whichRecording}>
+          <button type="button" data-condition="rest" aria-pressed="true">{t.rest}</button>
+          <button type="button" data-condition="movie" aria-pressed="false">{t.movie}</button>
         </div>
-        <canvas class="ex-group-traces" data-traces aria-label="The three signals over time"></canvas>
+        <canvas class="ex-group-traces" data-traces aria-label={t.groupTraces}></canvas>
         <div class="ex-space-wrap">
-          <canvas class="ex-space" data-space aria-label="The brain state as a point in 3D space. Drag to turn it."></canvas>
+          <canvas class="ex-space" data-space aria-label={t.space}></canvas>
           <div class="ex-space-labels" data-space-labels aria-hidden="true"></div>
         </div>
-        <div class="ex-layers" role="group" aria-label="What to show">
-          <button type="button" data-layer="point" aria-pressed="true">Brain state</button>
-          <button type="button" data-layer="path" aria-pressed="false">Trajectory</button>
-          <button type="button" data-layer="cloud" aria-pressed="false">Moments</button>
-          <button type="button" data-layer="space" aria-pressed="false">State space</button>
+        <div class="ex-layers" role="group" aria-label={t.whatToShow}>
+          <button type="button" data-layer="point" aria-pressed="true">{t.layers[0]}</button>
+          <button type="button" data-layer="path" aria-pressed="false">{t.layers[1]}</button>
+          <button type="button" data-layer="cloud" aria-pressed="false">{t.layers[2]}</button>
+          <button type="button" data-layer="space" aria-pressed="false">{t.layers[3]}</button>
         </div>
       </figure>
-      <p>Many studies of brain activity look at a few regions at a time. Here, we want to look at the whole brain at once.</p>
-      <p>To do that, think of every region as one axis of a <strong>coordinate system</strong>. A region’s activity sets how far along its axis the brain is. With hundreds of regions, the coordinate system has hundreds of dimensions, and the brain’s position in it at any moment is its <strong>brain state</strong>.</p>
-      <p>As the activity changes, the brain state moves. The path it traces over time is its <strong>trajectory</strong>, and the part of the coordinate system it visits is its <strong>state space</strong>. These two are the focus of this study.</p>
-      <p>The catch is that nobody can picture hundreds of dimensions. A common fix is <strong>dimensionality reduction</strong>, which replaces the many axes with a few, while keeping the information of interest.</p>
-      <p>Here is a simple version with three axes, the average activity of the <strong class="ex-g1">sensory and attention</strong> networks, the <strong class="ex-g2">control and limbic</strong> networks and the <strong class="ex-g3">default mode</strong> network. The brain state is now shown as a particle, <em class="ex-x">x(t)</em>, moving through 3D space.</p>
-      <p>Even in this simplified view, however, the trajectory is hard to read. It wanders with no obvious pattern. Our goal was a different kind of dimensionality reduction, one whose new axes come from the shape of the state space itself and make the trajectory easy to read.</p>
+      {no ? (
+        <>
+          <p>Mange studier av hjerneaktivitet ser på noen få områder om gangen. Her vil vi se på hele hjernen på én gang.</p>
+          <p>For å få til det kan vi tenke på hvert område som én akse i et <strong>koordinatsystem</strong>. Aktiviteten i et område bestemmer hvor langt ut langs aksen hjernen er. Med hundrevis av områder får koordinatsystemet hundrevis av dimensjoner, og hjernens posisjon i det i et gitt øyeblikk er <strong>hjernetilstanden</strong>.</p>
+          <p>Når aktiviteten endrer seg, flytter hjernetilstanden seg. Veien den tegner over tid, er <strong>banen</strong>, og den delen av koordinatsystemet den besøker, er <strong>tilstandsrommet</strong>. Det er disse to studien handler om.</p>
+          <p>Problemet er at ingen klarer å se for seg hundrevis av dimensjoner. En vanlig løsning er <strong>dimensjonsreduksjon</strong>, som bytter ut de mange aksene med noen få og samtidig tar vare på informasjonen vi er ute etter.</p>
+          <p>Her er en enkel versjon med tre akser, gjennomsnittlig aktivitet i <strong class="ex-g1">sanse- og oppmerksomhetsnettverkene</strong>, i <strong class="ex-g2">kontroll- og de limbiske nettverkene</strong> og i <strong class="ex-g3">default mode-nettverket</strong>. Hjernetilstanden vises nå som en partikkel, <em class="ex-x">x(t)</em>, som beveger seg i et tredimensjonalt rom.</p>
+          <p>Selv i denne forenklede versjonen er banen vanskelig å lese. Den vandrer rundt uten noe tydelig mønster. Målet vårt var en annen type dimensjonsreduksjon, der de nye aksene kommer fra formen på selve tilstandsrommet og gjør banen lett å lese.</p>
+        </>
+      ) : (
+        <>
+          <p>Many studies of brain activity look at a few regions at a time. Here, we want to look at the whole brain at once.</p>
+          <p>To do that, think of every region as one axis of a <strong>coordinate system</strong>. A region’s activity sets how far along its axis the brain is. With hundreds of regions, the coordinate system has hundreds of dimensions, and the brain’s position in it at any moment is its <strong>brain state</strong>.</p>
+          <p>As the activity changes, the brain state moves. The path it traces over time is its <strong>trajectory</strong>, and the part of the coordinate system it visits is its <strong>state space</strong>. These two are the focus of this study.</p>
+          <p>The catch is that nobody can picture hundreds of dimensions. A common fix is <strong>dimensionality reduction</strong>, which replaces the many axes with a few, while keeping the information of interest.</p>
+          <p>Here is a simple version with three axes, the average activity of the <strong class="ex-g1">sensory and attention</strong> networks, the <strong class="ex-g2">control and limbic</strong> networks and the <strong class="ex-g3">default mode</strong> network. The brain state is now shown as a particle, <em class="ex-x">x(t)</em>, moving through 3D space.</p>
+          <p>Even in this simplified view, however, the trajectory is hard to read. It wanders with no obvious pattern. Our goal was a different kind of dimensionality reduction, one whose new axes come from the shape of the state space itself and make the trajectory easy to read.</p>
+        </>
+      )}
     </div>
   </section>
 
   <!-- 3. vMLE and kappa -->
   <section class="ex-section" id="cycles" data-kappa-explorer>
     <div class="ex-text ex-reveal">
-      <p class="ex-step"><span>03</span> Finding the brain’s hidden cycles</p>
+      <p class="ex-step"><span>03</span> {t.steps[2]}</p>
       <figure class="ex-card ex-kappa ex-reveal">
-        <div class="ex-toggle ex-condition-top" role="group" aria-label="Which recording">
-          <button type="button" data-kappa-condition="rest" aria-pressed="true">Rest</button>
-          <button type="button" data-kappa-condition="movie" aria-pressed="false">Movie</button>
+        <div class="ex-toggle ex-condition-top" role="group" aria-label={t.whichRecording}>
+          <button type="button" data-kappa-condition="rest" aria-pressed="true">{t.rest}</button>
+          <button type="button" data-kappa-condition="movie" aria-pressed="false">{t.movie}</button>
         </div>
         <div class="ex-kappa-top">
           <label class="ex-slider ex-slider--kappa">
             <span>κ = <output data-kappa-value>0.06</output></span>
             <input class="ex-range" type="range" data-kappa aria-label="kappa" />
-            <span class="ex-slider-ends"><span>stricter</span><span>looser</span></span>
+            <span class="ex-slider-ends"><span>{t.stricter}</span><span>{t.looser}</span></span>
           </label>
         </div>
         <p class="ex-order" data-order aria-live="polite"></p>
         <p class="ex-kappa-caption" data-kappa-caption></p>
         <div class="ex-kappa-body">
           <div class="ex-matrix-wrap">
-            <p class="ex-panel-label">Neighbours</p>
-            <canvas class="ex-matrix" data-matrix aria-label="Which moments count as neighbours: each pixel compares two moments, and stronger colour means more alike"></canvas>
-            <p class="ex-panel-label">Modes found</p>
-            <canvas class="ex-strip" data-strip aria-label="Modes found as kappa grows"></canvas>
+            <p class="ex-panel-label">{t.neighbours}</p>
+            <canvas class="ex-matrix" data-matrix aria-label={t.matrix}></canvas>
+            <p class="ex-panel-label">{t.modesFound}</p>
+            <canvas class="ex-strip" data-strip aria-label={t.strip}></canvas>
           </div>
           <div>
-            <canvas class="ex-stack" data-stack aria-label="The six candidate modes, each turning on its own disc; the real ones light up"></canvas>
+            <canvas class="ex-stack" data-stack aria-label={t.stack}></canvas>
           </div>
         </div>
       </figure>
-      <p>Our framework builds on a well-known method, <strong>Laplacian eigenmaps</strong>. It links every moment of a recording to every other, more strongly the more alike they are, so that similar moments become close <strong>neighbours</strong>. From these links it finds new axes, ordered from the smoothest to the least smooth. The axes follow the shape of the state space itself, rather than being picked by hand, and read in time order they trace the trajectory.</p>
-      <p>Our version, <strong>von Mises Laplacian eigenmaps</strong>, is its toroidal formulation, built for data that goes round in circles. Instead of the full signal, it uses only the <strong>phase</strong> of the measured activity, where each region is in its own rise and fall. We chose this because timing is central to how neural activity is organised. Two moments are alike when the regions are at the same points in their rise and fall.</p>
-      <p>This changes the picture from before slightly. Each region’s axis becomes a circle, its phase, so from here on the brain state moves through a state space of phases rather than of activity.</p>
-      <p>If the activity moves in cycles, the axes come in pairs, like the sine and cosine that together draw a circle. Each pair forms a disc, with the brain state turning around it. A pair counts as a <strong>mode</strong> only if it pairs up more tightly than in scrambled data, and is smoother than each region’s own rhythm could explain, meaning the regions are working together.</p>
-      <p>One dial, <strong>κ</strong> (kappa), sets how quickly the links fade as two moments grow less alike. Too strict, and too few moments are strongly linked for anything to show. Loosen it, and the modes appear one by one. The number of modes found in a row, starting from the smoothest, is the <strong>order</strong>.</p>
-      <p>What von Mises Laplacian eigenmaps finds is that the brain’s activity can be broken down into distinct <strong>cycles</strong>, the modes, each turning on its own disc. Together they give a new coordinate system for the brain state trajectory. On each disc, the brain state has a clear <strong>phase</strong>, where it is in the cycle, and a <strong>radius</strong>, how strongly the cycle shows. So at any moment we can simply ask where the brain is on each of its cycles.</p>
+      {no ? (
+        <>
+          <p>Rammeverket vårt bygger på en velkjent metode, <strong>Laplacian eigenmaps</strong>. Den knytter hvert øyeblikk i en måling til alle de andre, sterkere jo likere de er, slik at like øyeblikk blir nære <strong>naboer</strong>. Ut fra disse forbindelsene finner den nye akser, ordnet fra den jevneste til den minst jevne. Aksene følger formen på selve tilstandsrommet i stedet for å være valgt for hånd, og leser man dem i tidsrekkefølge, tegner de banen.</p>
+          <p>Vår versjon, <strong>von Mises Laplacian eigenmaps</strong>, er en toroidal variant, laget for data som går i sirkel. I stedet for hele signalet bruker den bare <strong>fasen</strong> til den målte aktiviteten, altså hvor hvert område er i sin egen stigning og nedgang. Vi valgte dette fordi timing er sentralt for hvordan nevral aktivitet er organisert. To øyeblikk er like når områdene er på de samme punktene i stigningen og nedgangen sin.</p>
+          <p>Dette endrer bildet fra tidligere litt. Aksen til hvert område blir en sirkel, fasen, så herfra beveger hjernetilstanden seg gjennom et tilstandsrom av faser i stedet for aktivitet.</p>
+          <p>Hvis aktiviteten går i sykluser, kommer aksene i par, som sinus og cosinus, som sammen tegner en sirkel. Hvert par danner en skive som hjernetilstanden går rundt på. Et par regnes som en <strong>mode</strong> bare hvis det henger tettere sammen enn i omstokkede data og er jevnere enn hvert områdes egen rytme kan forklare, altså at områdene samarbeider.</p>
+          <p>Én innstilling, <strong>κ</strong> (kappa), bestemmer hvor raskt forbindelsene svekkes når to øyeblikk blir mindre like. Er den for streng, er for få øyeblikk sterkt forbundet til at noe vises. Løsner man på den, dukker modene opp én etter én. Antallet moder funnet på rad, regnet fra den jevneste, kalles <strong>ordenen</strong>.</p>
+          <p>Det von Mises Laplacian eigenmaps finner, er at hjernens aktivitet kan deles opp i adskilte <strong>sykluser</strong>, modene, som hver roterer på sin egen skive. Sammen gir de et nytt koordinatsystem for banen til hjernetilstanden. På hver skive har hjernetilstanden en tydelig <strong>fase</strong>, hvor den er i syklusen, og en <strong>radius</strong>, hvor sterkt syklusen viser seg. Dermed kan vi i ethvert øyeblikk ganske enkelt spørre hvor hjernen er i hver av syklusene sine.</p>
+        </>
+      ) : (
+        <>
+          <p>Our framework builds on a well-known method, <strong>Laplacian eigenmaps</strong>. It links every moment of a recording to every other, more strongly the more alike they are, so that similar moments become close <strong>neighbours</strong>. From these links it finds new axes, ordered from the smoothest to the least smooth. The axes follow the shape of the state space itself, rather than being picked by hand, and read in time order they trace the trajectory.</p>
+          <p>Our version, <strong>von Mises Laplacian eigenmaps</strong>, is its toroidal formulation, built for data that goes round in circles. Instead of the full signal, it uses only the <strong>phase</strong> of the measured activity, where each region is in its own rise and fall. We chose this because timing is central to how neural activity is organised. Two moments are alike when the regions are at the same points in their rise and fall.</p>
+          <p>This changes the picture from before slightly. Each region’s axis becomes a circle, its phase, so from here on the brain state moves through a state space of phases rather than of activity.</p>
+          <p>If the activity moves in cycles, the axes come in pairs, like the sine and cosine that together draw a circle. Each pair forms a disc, with the brain state turning around it. A pair counts as a <strong>mode</strong> only if it pairs up more tightly than in scrambled data, and is smoother than each region’s own rhythm could explain, meaning the regions are working together.</p>
+          <p>One dial, <strong>κ</strong> (kappa), sets how quickly the links fade as two moments grow less alike. Too strict, and too few moments are strongly linked for anything to show. Loosen it, and the modes appear one by one. The number of modes found in a row, starting from the smoothest, is the <strong>order</strong>.</p>
+          <p>What von Mises Laplacian eigenmaps finds is that the brain’s activity can be broken down into distinct <strong>cycles</strong>, the modes, each turning on its own disc. Together they give a new coordinate system for the brain state trajectory. On each disc, the brain state has a clear <strong>phase</strong>, where it is in the cycle, and a <strong>radius</strong>, how strongly the cycle shows. So at any moment we can simply ask where the brain is on each of its cycles.</p>
+        </>
+      )}
     </div>
   </section>
 
   <!-- 4. Findings -->
   <section class="ex-section" id="found">
     <div class="ex-text ex-reveal">
-      <p class="ex-step"><span>04</span> Hidden cycles in every brain</p>
+      <p class="ex-step"><span>04</span> {t.steps[3]}</p>
       <figure class="ex-card ex-figure--full ex-reveal">
-        <canvas class="ex-cohort" data-cohort aria-label="Share of recordings with at least each number of modes"></canvas>
-        <figcaption>Share of recordings with at least each number of modes.</figcaption>
+        <canvas class="ex-cohort" data-cohort aria-label={t.cohort}></canvas>
+        <figcaption>{t.cohortCaption}</figcaption>
       </figure>
-      <p>Is this just one lucky brain? To find out, we ran von Mises Laplacian eigenmaps on all 1,416 recordings. Every recording had at least one mode, almost all had two, and nearly half had six. Movies brought out slightly more modes than rest. Because every recording takes the same form, each one can be studied on its own and also compared directly with the others.</p>
+      {no ? (
+        <p>Er dette bare én heldig hjerne? For å finne ut av det kjørte vi von Mises Laplacian eigenmaps på alle de 1 416 målingene. Alle målingene hadde minst én mode, så godt som alle hadde to, og nesten halvparten hadde seks. Film ga litt flere moder enn hvile. Siden alle målingene får samme form, kan hver av dem studeres for seg og samtidig sammenlignes direkte med de andre.</p>
+      ) : (
+        <p>Is this just one lucky brain? To find out, we ran von Mises Laplacian eigenmaps on all 1,416 recordings. Every recording had at least one mode, almost all had two, and nearly half had six. Movies brought out slightly more modes than rest. Because every recording takes the same form, each one can be studied on its own and also compared directly with the others.</p>
+      )}
     </div>
   </section>
 
   <section class="ex-section" id="meaning" data-findings>
     <div class="ex-text ex-reveal">
-      <p class="ex-step"><span>05</span> What the cycles tell us</p>
+      <p class="ex-step"><span>05</span> {t.steps[4]}</p>
       <figure class="ex-card ex-reveal">
         <div class="ex-toggles">
-          <div class="ex-toggle" role="group" aria-label="Mode">
-            <button type="button" data-mode="1" aria-pressed="true">Mode 1</button>
-            <button type="button" data-mode="2" aria-pressed="false">Mode 2</button>
+          <div class="ex-toggle" role="group" aria-label={t.mode}>
+            <button type="button" data-mode="1" aria-pressed="true">{t.mode} 1</button>
+            <button type="button" data-mode="2" aria-pressed="false">{t.mode} 2</button>
           </div>
-          <div class="ex-toggle" role="group" aria-label="What the people were doing">
-            <button type="button" data-coupling-condition="rest" aria-pressed="true">Rest</button>
-            <button type="button" data-coupling-condition="movie" aria-pressed="false">Movie</button>
+          <div class="ex-toggle" role="group" aria-label={t.whatPeopleDoing}>
+            <button type="button" data-coupling-condition="rest" aria-pressed="true">{t.rest}</button>
+            <button type="button" data-coupling-condition="movie" aria-pressed="false">{t.movie}</button>
           </div>
-          <div class="ex-toggle" role="group" aria-label="Average or participant">
-            <button type="button" data-coupling-view="average" aria-pressed="true">Average</button>
-            <button type="button" data-coupling-view="people" aria-pressed="false">Participant</button>
+          <div class="ex-toggle" role="group" aria-label={t.averageOrParticipant}>
+            <button type="button" data-coupling-view="average" aria-pressed="true">{t.average}</button>
+            <button type="button" data-coupling-view="people" aria-pressed="false">{t.participant}</button>
           </div>
         </div>
         <div class="ex-controls is-off" data-people inert>
@@ -240,29 +420,52 @@ const chapters = [
             <svg class="ex-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
             <svg class="ex-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"></path></svg>
           </button>
-          <input class="ex-range" type="range" min="0" max="176" value="0" data-people-index aria-label="Which participant" />
+          <input class="ex-range" type="range" min="0" max="176" value="0" data-people-index aria-label={t.whichParticipant} />
           <span class="ex-time" data-people-label></span>
         </div>
-        <canvas class="ex-brain ex-brain--card" data-coupling-brain aria-label="The brain coloured by how closely each network follows the mode"></canvas>
+        <canvas class="ex-brain ex-brain--card" data-coupling-brain aria-label={t.couplingBrain}></canvas>
         <div class="ex-coupling-bars" data-coupling-bars></div>
-        <figcaption>How closely each network follows the mode. Whiskers show the spread between the 177 participants (± one standard deviation) around their average. Switch to Participant to step through them.</figcaption>
+        <figcaption>{t.couplingCaption}</figcaption>
       </figure>
-      <p>A tidy representation of the brain’s activity is only useful if it tells us something about the brain. To check, we measured the <strong>coupling</strong> between each network and each mode, how closely the network’s synchrony rises and falls with the strength of the mode. We averaged it over each participant’s recordings, and then across all 177 participants.</p>
-      <p>Brains differ a lot from person to person, and even from one recording to the next (Finn et al., 2015; Noble et al., 2019), so a wide spread between participants is expected. What we look for is the pattern that holds on average.</p>
-      <h3>Mode 1, the whole brain in step</h3>
-      <p>The first mode tracks how in step the whole brain is, and is strongest when all regions rise and fall together. The sensory and attention networks follow it most closely, and the networks for emotion, planning and inner thought least, broadly like the brain’s processing hierarchy, from the senses to abstract thought.</p>
-      <h3>Mode 2, the default mode network</h3>
-      <p>In most recordings, the second mode is a separate cycle that takes turns with the first. At rest, the default mode network, the network for inner thought, is the only one that clearly follows it. During a movie, that link fades, as if the film pulls the network away.</p>
-      <h3>A shared pattern that shifts with the condition</h3>
-      <p>On average, the networks couple to the modes in a clear pattern, and that pattern changes between rest and movie. This suggests that von Mises Laplacian eigenmaps captures meaningful structure in the brain’s activity, worth probing further.</p>
+      {no ? (
+        <>
+          <p>En ryddig fremstilling av hjernens aktivitet er bare nyttig hvis den forteller oss noe om hjernen. For å sjekke det målte vi <strong>koblingen</strong> mellom hvert nettverk og hver mode, altså hvor tett synkronien i nettverket stiger og synker med styrken til moden. Vi tok gjennomsnittet over målingene til hver deltaker, og deretter over alle de 177 deltakerne.</p>
+          <p>Hjerner varierer mye fra person til person, og til og med fra én måling til den neste (Finn mfl., 2015; Noble mfl., 2019), så stor spredning mellom deltakerne er ventet. Det vi ser etter, er mønsteret som holder i gjennomsnitt.</p>
+          <h3>Mode 1, hele hjernen i takt</h3>
+          <p>Den første moden følger hvor i takt hele hjernen er, og er sterkest når alle områdene stiger og synker sammen. Sanse- og oppmerksomhetsnettverkene følger den tettest, og nettverkene for følelser, planlegging og indre tanker minst, omtrent som hjernens prosesseringshierarki, fra sansene til abstrakt tenkning.</p>
+          <h3>Mode 2, default mode-nettverket</h3>
+          <p>I de fleste målingene er den andre moden en egen syklus som veksler med den første. I hvile er default mode-nettverket, nettverket for indre tanker, det eneste som tydelig følger den. Under film svekkes denne koblingen, som om filmen trekker nettverket bort.</p>
+          <h3>Et felles mønster som endrer seg med situasjonen</h3>
+          <p>I gjennomsnitt kobler nettverkene seg til modene i et tydelig mønster, og mønsteret endrer seg mellom hvile og film. Det tyder på at von Mises Laplacian eigenmaps fanger opp meningsfull struktur i hjernens aktivitet, som er verdt å undersøke videre.</p>
+        </>
+      ) : (
+        <>
+          <p>A tidy representation of the brain’s activity is only useful if it tells us something about the brain. To check, we measured the <strong>coupling</strong> between each network and each mode, how closely the network’s synchrony rises and falls with the strength of the mode. We averaged it over each participant’s recordings, and then across all 177 participants.</p>
+          <p>Brains differ a lot from person to person, and even from one recording to the next (Finn et al., 2015; Noble et al., 2019), so a wide spread between participants is expected. What we look for is the pattern that holds on average.</p>
+          <h3>Mode 1, the whole brain in step</h3>
+          <p>The first mode tracks how in step the whole brain is, and is strongest when all regions rise and fall together. The sensory and attention networks follow it most closely, and the networks for emotion, planning and inner thought least, broadly like the brain’s processing hierarchy, from the senses to abstract thought.</p>
+          <h3>Mode 2, the default mode network</h3>
+          <p>In most recordings, the second mode is a separate cycle that takes turns with the first. At rest, the default mode network, the network for inner thought, is the only one that clearly follows it. During a movie, that link fades, as if the film pulls the network away.</p>
+          <h3>A shared pattern that shifts with the condition</h3>
+          <p>On average, the networks couple to the modes in a clear pattern, and that pattern changes between rest and movie. This suggests that von Mises Laplacian eigenmaps captures meaningful structure in the brain’s activity, worth probing further.</p>
+        </>
+      )}
     </div>
   </section>
 
   <section class="ex-closing ex-reveal" id="answer">
-    <p class="ex-step"><span>06</span> Back to the question</p>
-    <h2>So, what state is your brain in right now?</h2>
-    <p>With von Mises Laplacian eigenmaps, the state your brain is in at any moment can be described simply, as where it is on each of a few cycles and how strongly each cycle shows. The same description works for every recording, and it carries meaningful information about the brain, worth exploring further.</p>
-    <p>Because the leading cycles turn in a steady, predictable way, a natural next step is to use them to learn the rules that move the brain state, for example with machine learning methods that find equations directly from data (Brunton et al., 2016). This could help bridge the gap between analysing the brain and modelling it, a central open problem in neuroscience (Duncker &amp; Sahani, 2021).</p>
+    <p class="ex-step"><span>06</span> {t.steps[5]}</p>
+    {no ? (
+      <>
+        <h2>En ny måte å se hjernen på</h2>
+        <p>I denne studien har vi utviklet et nytt verktøy, von Mises Laplacian eigenmaps, og et rammeverk rundt det som gir en ny måte å se hjernens aktivitet på. Tilstanden hjernen din er i akkurat nå, blir da hvor den er i hver av noen få sykluser, og hvor sterkt hver syklus viser seg. Og fordi de første syklusene går jevnt og forutsigbart, kan dette perspektivet bidra til å bygge bro mellom analyse og modellering av hjernen, et av de store uløste problemene i nevrovitenskapen.</p>
+      </>
+    ) : (
+      <>
+        <h2>A new way of looking at the brain</h2>
+        <p>In this study we built a new tool, von Mises Laplacian eigenmaps, and a framework around it that gives a new way of looking at the brain’s activity. The state your brain is in at any moment becomes where it is on each of a few cycles, and how strongly each cycle shows. And because the leading cycles turn smoothly and predictably, this view could help bridge the gap between analysing the brain and modelling it, one of the standing problems in neuroscience.</p>
+      </>
+    )}
   </section>
 
 </div>
@@ -572,7 +775,7 @@ const chapters = [
     aspect-ratio: 1.2;
     display: block;
     cursor: grab;
-    touch-action: none;
+    touch-action: pan-y;
   }
 
   .ex-brain:active,
@@ -862,7 +1065,7 @@ const chapters = [
     aspect-ratio: 1.3;
     display: block;
     cursor: grab;
-    touch-action: none;
+    touch-action: pan-y;
   }
 
   .ex-space-labels {
@@ -1183,6 +1386,26 @@ const chapters = [
     .ex-hero {
       min-height: 0;
     }
+
+    /* Stacked figures span the full width, so cap the 3D views' height to keep them
+       from filling the whole screen. The views re-fit to whatever shape they get. */
+    .ex-hero-figure {
+      width: min(100%, 34rem);
+      margin-inline: auto;
+    }
+
+    .ex-brain--card {
+      max-height: 22rem;
+    }
+
+    .ex-space {
+      max-height: 30rem;
+    }
+
+    .ex-cite pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
   }
 
   @media (max-width: 640px) {
@@ -1204,6 +1427,11 @@ const chapters = [
 
     .ex-traces {
       height: 16rem;
+    }
+
+    .ex-cite pre {
+      padding: 1rem;
+      font-size: 0.75rem;
     }
   }
 </style>

@@ -8,6 +8,7 @@ status: preprint
 order: 10
 translationKey: vmle-whole-brain-phase-organisation
 relatedProject: brainspace
+explainer: vmle
 authors:
   - name: "Marat Akhmadejev"
     affiliations: ["Institutt for fysikk og teknologi, Universitetet i Bergen"]

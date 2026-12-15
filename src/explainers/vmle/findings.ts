@@ -45,7 +45,7 @@ export async function createCohortChart(canvas: HTMLCanvasElement, labels: { res
 }
 
 /** The cortex coloured by how closely each network follows a mode, at rest or watching a movie. */
-export async function createCouplingBrain(root: HTMLElement, globalLabel: string) {
+export async function createCouplingBrain(root: HTMLElement, globalLabel: string, personLabel: string) {
   const [story, meta] = await Promise.all([loadJson('story.json'), loadJson('brain.json')]);
   const view = await createBrainView(root.querySelector<HTMLCanvasElement>('[data-coupling-brain]')!);
   const modeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-mode]')];
@@ -111,7 +111,7 @@ export async function createCouplingBrain(root: HTMLElement, globalLabel: string
   const showPerson = (index: number) => {
     person = (index + people.count) % people.count;
     peopleIndex.value = String(person);
-    peopleLabel.textContent = `Participant ${person + 1} of ${people.count}`;
+    peopleLabel.textContent = personLabel.replace('{i}', String(person + 1)).replace('{n}', String(people.count));
     render();
   };
   const setPlaying = (next: boolean) => {
