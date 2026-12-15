@@ -75,9 +75,9 @@ function createNetworkTraces(canvas: HTMLCanvasElement, story: any) {
     const span = 90;
     const t = timeline.time;
     const rowHeight = height / networks.length;
-    const left = 150;
-    const plotWidth = width - left - 10;
     context.font = '600 12px Inter, system-ui, sans-serif';
+    const left = Math.max(150, ...networks.map((network: any) => 14 + context.measureText(network.name).width + 16));
+    const plotWidth = width - left - 10;
     context.textBaseline = 'middle';
     networks.forEach((network: any, row: number) => {
       const middle = rowHeight * (row + 0.5);
@@ -138,7 +138,7 @@ function connectPage(root: HTMLElement) {
   copy?.addEventListener('click', async () => {
     await navigator.clipboard.writeText(document.getElementById('ex-bibtex')?.textContent ?? '');
     const label = copy.textContent;
-    copy.textContent = 'Copied';
+    copy.textContent = copy.dataset.copied ?? 'Copied';
     setTimeout(() => (copy.textContent = label), 1800);
   });
 }
@@ -148,7 +148,9 @@ export async function initVmleExplainer() {
   if (!root) return;
   connectPage(root);
   const text = JSON.parse(root.dataset.text!);
-  const story = await loadJson('story.json');
+  const [story, brain] = await Promise.all([loadJson('story.json'), loadJson('brain.json')]);
+  // Network names in the page's language; the data files hold the English ones.
+  for (const network of [...story.networks, ...brain.networks]) network.name = text.networks?.[network.key] ?? network.name;
   timeline.length = story.runs.rest.axes[0].length;
   connectTimelineControls(root, text);
 
@@ -195,11 +197,12 @@ export async function initVmleExplainer() {
       order: (n: number) => (n === 1 ? text.orderOne : text.order).replace('{n}', String(n)),
       captions: text.kappaCaptions,
       orderShort: text.orderShort,
+      time: text.time,
     });
   }
 
   const cohort = root.querySelector<HTMLCanvasElement>('[data-cohort]');
   if (cohort) createCohortChart(cohort, text.cohort);
   const coupling = root.querySelector<HTMLElement>('[data-findings]');
-  if (coupling) createCouplingBrain(coupling, text.globalSync);
+  if (coupling) createCouplingBrain(coupling, text.globalSync, text.person);
 }

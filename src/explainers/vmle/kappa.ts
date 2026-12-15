@@ -22,6 +22,7 @@ interface Text {
   order: (n: number) => string;
   orderShort: string;
   captions: string[];
+  time: string;
 }
 
 export async function createKappaExplorer(root: HTMLElement, text: Text): Promise<void> {
@@ -123,7 +124,7 @@ export async function createKappaExplorer(root: HTMLElement, text: Text): Promis
     context.textAlign = 'left';
     context.fillText('0', x0, y0 + side + 5);
     context.textAlign = 'center';
-    context.fillText('time →', x0 + side / 2, y0 + side + 5);
+    context.fillText(`${text.time} →`, x0 + side / 2, y0 + side + 5);
     context.textAlign = 'right';
     context.fillText('13 min', x0 + side, y0 + side + 5);
     context.save();
@@ -131,7 +132,7 @@ export async function createKappaExplorer(root: HTMLElement, text: Text): Promis
     context.rotate(-Math.PI / 2);
     context.textAlign = 'center';
     context.textBaseline = 'bottom';
-    context.fillText('← time', 0, 0);
+    context.fillText(`← ${text.time}`, 0, 0);
     context.restore();
   };
 

@@ -35,8 +35,8 @@ const relatedPapers = allEntries
   .sort((a, b) => a.data.order - b.data.order);
 const project = parentProject(entry, allEntries);
 const { Content } = await render(entry);
-// The interactive guide is written in English only so far.
-const explainer = entry.data.explainer === 'vmle' && language === 'en';
+// The interactive guide, in English and Norwegian.
+const explainer = entry.data.explainer === 'vmle';
 ---
 
 <BaseLayout
