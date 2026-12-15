@@ -85,7 +85,11 @@ const byline = isPaper ? affiliationList(entry) : undefined;
     )}
   </header>
 
-  {entry.data.cover && (
+  {entry.data.coverBrain ? (
+    <figure class="entry-cover entry-cover--brain">
+      <canvas class="entry-cover-brain" data-cover-brain aria-label="A 3D brain, turning slowly, with waves of colour across it. Drag to turn it."></canvas>
+    </figure>
+  ) : entry.data.cover && (
     <figure class:list={['entry-cover', { 'entry-cover--contained': entry.data.coverFit === 'contained' }]}>
       <img
         class:list={['entry-cover-image', { 'entry-cover-image--light': entry.data.coverDark }]}
@@ -166,6 +170,11 @@ const byline = isPaper ? affiliationList(entry) : undefined;
 </article>
 
 <script>
+  import { createCoverBrain } from '../../explainers/vmle/coverBrain';
+
+  const coverBrain = document.querySelector<HTMLCanvasElement>('[data-cover-brain]');
+  if (coverBrain) createCoverBrain(coverBrain);
+
   const copyButton = document.querySelector<HTMLButtonElement>('.copy-button');
   copyButton?.addEventListener('click', async () => {
     const bibtex = document.getElementById('bibtex')?.textContent ?? '';
@@ -315,6 +324,25 @@ const byline = isPaper ? affiliationList(entry) : undefined;
 
   :global(:root[data-theme='dark']) .entry-cover-image--dark {
     display: block;
+  }
+
+  /* The turning brain with its orbiting particles. */
+  .entry-cover--brain {
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 3vw, 3rem) 0;
+  }
+
+  .entry-cover-brain {
+    width: min(100%, 60rem);
+    aspect-ratio: 1.1;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .entry-cover-brain:active {
+    cursor: grabbing;
   }
 
   .entry-cover--contained {
