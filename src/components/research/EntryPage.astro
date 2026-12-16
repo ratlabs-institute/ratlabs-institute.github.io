@@ -19,7 +19,6 @@ interface Props {
 const { entry } = Astro.props;
 const language = entry.data.language as AcademicLanguage;
 const isPaper = entry.data.kind === 'paper';
-const page = isPaper ? 'ratpress' : academicSlug(entry);
 const alternate = otherLanguage(language);
 const allEntries = await getCollection('research');
 const translation = allEntries.find((candidate) =>
@@ -34,6 +33,8 @@ const relatedPapers = allEntries
   )
   .sort((a, b) => a.data.order - b.data.order);
 const project = parentProject(entry, allEntries);
+// A paper belongs under its project in the menu; one without a project under RatPress.
+const page = isPaper ? (project ? academicSlug(project) : 'ratpress') : academicSlug(entry);
 const { Content } = await render(entry);
 // The interactive guide, in English and Norwegian.
 const explainer = entry.data.explainer === 'vmle';

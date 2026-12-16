@@ -21,13 +21,6 @@ const byline = isPaper ? affiliationList(entry) : undefined;
 
 <article class="academic-entry-page">
   <header class="entry-heading">
-    {/* Projects are labelled above the title; a paper's type and status are listed with its other properties. */}
-    {isResearch && (
-      <div class="entry-kicker">
-        <span>{text.kind[entry.data.kind]}</span>
-      </div>
-    )}
-
     <h1 class:list={{ 'entry-title--paper': isPaper }}>{entry.data.title}</h1>
     {/* Authors with numbered affiliations, as on a paper's title page. */}
     {byline && byline.authors.length > 0 && (
@@ -193,25 +186,12 @@ const byline = isPaper ? affiliationList(entry) : undefined;
   }
 
   .entry-heading {
-    max-width: 82rem;
-    margin: 0 auto;
-  }
-
-  .entry-kicker {
-    display: flex;
-    justify-content: space-between;
-    gap: 2rem;
-    margin-top: clamp(4rem, 8vw, 8rem);
-    color: var(--muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+    margin: 0;
   }
 
   .entry-heading h1 {
     max-width: 12ch;
-    margin: 2rem 0 0;
+    margin: clamp(4rem, 8vw, 8rem) 0 0;
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(4rem, 10vw, 10rem);
     font-weight: 400;
@@ -227,10 +207,8 @@ const byline = isPaper ? affiliationList(entry) : undefined;
     line-height: 1.65;
   }
 
-  /* A paper has no label row above its title, so the title takes that row's space from the top bar. */
   .entry-heading h1.entry-title--paper {
     max-width: 32ch;
-    margin-top: clamp(4rem, 8vw, 8rem);
     font-size: clamp(1.9rem, 3.2vw, 3rem);
     letter-spacing: var(--tracking-heading);
     line-height: 1.12;

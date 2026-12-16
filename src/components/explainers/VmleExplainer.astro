@@ -20,8 +20,6 @@ const no = entry.data.language === 'no';
 const labels = {
   en: {
     status: { preprint: 'Preprint', published: 'Published', draft: 'Draft' },
-    chapters: ['The question', 'The paper', '1 · Listening', '2 · Brain state', '3 · Hidden cycles', '4 · Everyone', '5 · Meaning', '6 · Wrapping up'],
-    chaptersLabel: 'Chapters',
     downloadPdf: 'Download PDF',
     readOnline: 'Read in the browser',
     code: 'Code',
@@ -34,12 +32,9 @@ const labels = {
     listenBrain: "The brain coloured by each network's activity",
     lessActive: 'less active',
     moreActive: 'more active',
-    timeInRecording: 'Time in the recording',
-    whatDoing: 'What the person is doing',
     rest: 'Rest',
     movie: 'Movie',
     traces: "The last 90 seconds of each network's activity",
-    whichRecording: 'Which recording',
     groupTraces: 'The three signals over time',
     space: 'The brain state as a point in 3D space. Drag to turn it.',
     whatToShow: 'What to show',
@@ -47,25 +42,27 @@ const labels = {
     stricter: 'stricter',
     looser: 'looser',
     neighbours: 'Neighbours',
-    matrix: 'Which moments count as neighbours: each pixel compares two moments, and stronger colour means more alike',
+    weakLink: 'weak',
+    strongLink: 'strong',
+    matrix: 'Which moments count as neighbours. Each pixel compares two moments, and stronger colour means more alike',
     modesFound: 'Modes found',
     strip: 'Modes found as kappa grows',
     stack: 'The six candidate modes, each turning on its own disc; the real ones light up',
     cohort: 'Share of recordings with at least each number of modes',
     cohortCaption: 'Share of recordings with at least each number of modes.',
     mode: 'Mode',
-    whatPeopleDoing: 'What the people were doing',
     averageOrParticipant: 'Average or participant',
     average: 'Average',
     participant: 'Participant',
     whichParticipant: 'Which participant',
     couplingBrain: 'The brain coloured by how closely each network follows the mode',
-    couplingCaption: 'How closely each network follows the mode. Whiskers show the spread between the 177 participants (± one standard deviation) around their average. Switch to Participant to step through them.',
+    couplingCaption: 'How closely each network follows the mode at rest, during a movie, and the difference between the two, the three brains turning together. Mode 1 − 2 shows how much more closely each network follows mode 1 than mode 2. The bars give the rest and movie values, followed by their difference. Switch to Participant to step through the 177 participants, each shown as the average over four recordings.',
+    modeDifference: 'Mode 1 − 2',
+    restMinusMovie: 'Rest − movie',
+    couplingScale: 'Coupling',
   },
   no: {
     status: { preprint: 'Preprint', published: 'Publisert', draft: 'Utkast' },
-    chapters: ['Spørsmålet', 'Artikkelen', '1 · Å lytte', '2 · Hjernetilstand', '3 · Skjulte sykluser', '4 · Alle', '5 · Betydning', '6 · Oppsummering'],
-    chaptersLabel: 'Kapitler',
     downloadPdf: 'Last ned PDF',
     readOnline: 'Les i nettleseren',
     code: 'Kode',
@@ -78,12 +75,9 @@ const labels = {
     listenBrain: 'Hjernen farget etter aktiviteten i hvert nettverk',
     lessActive: 'mindre aktiv',
     moreActive: 'mer aktiv',
-    timeInRecording: 'Tid i målingen',
-    whatDoing: 'Hva deltakeren gjør',
     rest: 'Hvile',
     movie: 'Film',
     traces: 'De siste 90 sekundene av aktiviteten i hvert nettverk',
-    whichRecording: 'Hvilken måling',
     groupTraces: 'De tre signalene over tid',
     space: 'Hjernetilstanden som et punkt i et 3D-rom. Dra for å snu den.',
     whatToShow: 'Hva som vises',
@@ -91,20 +85,24 @@ const labels = {
     stricter: 'strengere',
     looser: 'løsere',
     neighbours: 'Naboer',
-    matrix: 'Hvilke øyeblikk som regnes som naboer: hver piksel sammenligner to øyeblikk, og sterkere farge betyr likere',
+    weakLink: 'svak',
+    strongLink: 'sterk',
+    matrix: 'Hvilke øyeblikk som regnes som naboer. Hver piksel sammenligner to øyeblikk, og sterkere farge betyr likere',
     modesFound: 'Moder funnet',
     strip: 'Moder funnet etter hvert som kappa øker',
     stack: 'De seks kandidatmodene, som hver roterer på sin egen skive; de ekte lyser opp',
     cohort: 'Andel målinger med minst hvert antall moder',
     cohortCaption: 'Andel målinger med minst hvert antall moder.',
     mode: 'Mode',
-    whatPeopleDoing: 'Hva deltakerne gjorde',
     averageOrParticipant: 'Gjennomsnitt eller deltaker',
     average: 'Gjennomsnitt',
     participant: 'Deltaker',
     whichParticipant: 'Hvilken deltaker',
     couplingBrain: 'Hjernen farget etter hvor tett hvert nettverk følger moden',
-    couplingCaption: 'Hvor tett hvert nettverk følger moden. Strekene viser spredningen mellom de 177 deltakerne (± ett standardavvik) rundt gjennomsnittet. Velg Deltaker for å gå gjennom dem én etter én.',
+    couplingCaption: 'Hvor tett hvert nettverk følger moden i hvile, under film og forskjellen mellom dem, med de tre hjernene som dreier sammen. Mode 1 − 2 viser hvor mye tettere hvert nettverk følger mode 1 enn mode 2. Stolpene gir verdiene i hvile og under film, etterfulgt av forskjellen. Velg Deltaker for å gå gjennom de 177 deltakerne én etter én, hver vist som snittet av fire målinger.',
+    modeDifference: 'Mode 1 − 2',
+    restMinusMovie: 'Hvile − film',
+    couplingScale: 'Kobling',
   },
 };
 const t = no ? labels.no : labels.en;
@@ -164,29 +162,21 @@ const text = no
       time: 'time',
       person: 'Participant {i} of {n}',
     };
-
-const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'meaning', 'answer'].map((id, index) => [id, t.chapters[index]]);
 ---
 
 <div class="explainer" data-vmle-explainer data-text={JSON.stringify(text)}>
-  <nav class="ex-chapters" aria-label={t.chaptersLabel}>
-    {chapters.map(([id, label]) => (
-      <a href={`#${id}`} data-chapter={id}><span>{label}</span></a>
-    ))}
-  </nav>
-
   <!-- The question -->
   <section class="ex-hero" id="question">
     <div class="ex-hero-text ex-reveal">
       {no ? (
         <>
           <h1 class="ex-hero-title">Hvilken tilstand er hjernen din i akkurat&nbsp;nå?</h1>
-          <p class="ex-lede">Akkurat nå er hjernen din i en bestemt tilstand, mønsteret av aktivitet på tvers av alle områdene i den. Vi vet at hjernen er et svært organisert system, men å se denne organiseringen i aktiviteten har i flere tiår vært en av de store utfordringene i nevrovitenskapen. Så hvordan finner man den?</p>
+          <p class="ex-lede">Akkurat nå er hjernen din i en bestemt tilstand, mønsteret av aktivitet på tvers av alle områdene i den. Vi vet at hjernen er et svært organisert system, men å se denne organiseringen i aktiviteten har i flere tiår vært en av de store utfordringene i nevrovitenskapen. Kanskje ligger noe av den ikke i hvor aktiviteten er, men i hvordan den endrer seg. I stedet for å lete etter denne organiseringen i aktiviteten, presenterer vi her et rammeverk som lar hjernen selv vise den, og som gir oss en ny måte å studere hvordan hjernen fungerer.</p>
         </>
       ) : (
         <>
           <h1 class="ex-hero-title">What state is your brain in right&nbsp;now?</h1>
-          <p class="ex-lede">At this very moment, your brain is in some state, the pattern of activity across all of its regions. We know the brain is a highly organised system, but seeing that organisation in its activity has been one of the big challenges in neuroscience for decades. So how do you find it?</p>
+          <p class="ex-lede">At this very moment, your brain is in some state, the pattern of activity across all of its regions. We know the brain is a highly organised system, but seeing that organisation in its activity has been one of the big challenges in neuroscience for decades. Part of it may lie not in where the activity is, but in how it changes. Here, rather than searching the activity for that organisation, we introduce a framework that lets the brain reveal it itself, giving us a new way to study how the brain works.</p>
         </>
       )}
     </div>
@@ -234,21 +224,18 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
     <div class="ex-text ex-reveal">
       <p class="ex-step"><span>01</span> {t.steps[0]}</p>
       <figure class="ex-card ex-reveal">
-        <canvas class="ex-brain ex-brain--card" data-listen-brain aria-label={t.listenBrain}></canvas>
-        <div class="ex-legend" aria-hidden="true"><span>{t.lessActive}</span><i></i><span>{t.moreActive}</span></div>
-        <div class="ex-controls">
-          <button class="ex-play" type="button" data-play aria-label={text.pause}>
-            <svg class="ex-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
-            <svg class="ex-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"></path></svg>
-          </button>
-          <input class="ex-range" type="range" min="0" max="799" value="100" data-scrub aria-label={t.timeInRecording} />
-          <span class="ex-time" data-clock>1:40</span>
+        <p class="ex-group-key" data-network-labels aria-hidden="true"></p>
+        <div class="ex-split">
+          {[['rest', t.rest], ['movie', t.movie]].map(([key, label]) => (
+            <>
+              <span class={`ex-split-frame ex-split--${key}`} aria-hidden="true"></span>
+              <p class={`ex-brain-label ex-brain-label--${key} ex-split-head ex-split--${key}`}>{label}</p>
+              <canvas class={`ex-brain ex-brain--pair ex-split--${key}`} data-flex="2.4" data-listen-brain={key} aria-label={`${t.listenBrain}, ${label}`}></canvas>
+              <canvas class={`ex-traces ex-split--${key}`} data-flex="2.4" data-network-traces={key} aria-label={`${t.traces}, ${label}`}></canvas>
+            </>
+          ))}
         </div>
-        <div class="ex-toggle" role="group" aria-label={t.whatDoing}>
-          <button type="button" data-condition="rest" aria-pressed="true">{t.rest}</button>
-          <button type="button" data-condition="movie" aria-pressed="false">{t.movie}</button>
-        </div>
-        <canvas class="ex-traces" data-network-traces aria-label={t.traces}></canvas>
+        <div class="ex-legend ex-legend--below" aria-hidden="true"><span>{t.lessActive}</span><i></i><span>{t.moreActive}</span></div>
       </figure>
       {no ? (
         <>
@@ -264,7 +251,7 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
             <li style="--dot: #c43a3a"><strong>Default mode</strong> indre tanker og hukommelse</li>
           </ul>
           <p>Analysen tar også med områdene under hjernebarken (Tian mfl., 2020), samlet i én ekstra gruppe.</p>
-          <p>Her og i illustrasjonene som følger, ser vi på hjerneaktiviteten til én deltaker, målt med funksjonell magnetresonanstomografi (fMRI) i to situasjoner. I <strong>hvile</strong> ligger deltakeren stille med åpne øyne og ser på et kors på en skjerm. Under <strong>film</strong> ser deltakeren korte filmklipp. Først helt til slutt ser vi på hele studien, 1 416 målinger fra 177 friske unge voksne i <strong>Human Connectome Project</strong> (Van Essen mfl., 2013), 708 i hver situasjon.</p>
+          <p>Her og i illustrasjonene som følger, ser vi på hjerneaktiviteten til én deltaker, målt med funksjonell magnetresonanstomografi (fMRI) i to situasjoner. I <strong>hvile</strong> ligger deltakeren stille med åpne øyne og ser på et kors på en skjerm. Under <strong>film</strong> ser deltakeren korte filmklipp. Senere ser vi på hele studien, 1 416 målinger fra 177 friske unge voksne i <strong>Human Connectome Project</strong> (Van Essen mfl., 2013), 708 i hver situasjon.</p>
         </>
       ) : (
         <>
@@ -280,7 +267,7 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
             <li style="--dot: #c43a3a"><strong>Default mode</strong> inner thought and memory</li>
           </ul>
           <p>The analysis also includes regions below the cortex (Tian et al., 2020), kept together as one extra group.</p>
-          <p>Here and in the illustrations that follow, we look at brain activity from one participant, recorded using functional magnetic resonance imaging (fMRI) in two conditions. In <strong>rest</strong>, they lie still, eyes open, looking at a cross on a screen. In <strong>movie</strong>, they watch short film clips. Only at the end do we turn to the full study, 1,416 recordings from 177 healthy young adults in the <strong>Human Connectome Project</strong> (Van Essen et al., 2013), 708 in each condition.</p>
+          <p>Here and in the illustrations that follow, we look at brain activity from one participant, recorded using functional magnetic resonance imaging (fMRI) in two conditions. In <strong>rest</strong>, they lie still, eyes open, looking at a cross on a screen. In <strong>movie</strong>, they watch short film clips. Later, we turn to the full study, 1,416 recordings from 177 healthy young adults in the <strong>Human Connectome Project</strong> (Van Essen et al., 2013), 708 in each condition.</p>
         </>
       )}
     </div>
@@ -291,14 +278,20 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
     <div class="ex-text ex-reveal">
       <p class="ex-step"><span>02</span> {t.steps[1]}</p>
       <figure class="ex-card ex-reveal">
-        <div class="ex-toggle ex-condition-top" role="group" aria-label={t.whichRecording}>
-          <button type="button" data-condition="rest" aria-pressed="true">{t.rest}</button>
-          <button type="button" data-condition="movie" aria-pressed="false">{t.movie}</button>
-        </div>
-        <canvas class="ex-group-traces" data-traces aria-label={t.groupTraces}></canvas>
-        <div class="ex-space-wrap">
-          <canvas class="ex-space" data-space aria-label={t.space}></canvas>
-          <div class="ex-space-labels" data-space-labels aria-hidden="true"></div>
+        <p class="ex-group-key" aria-hidden="true">
+          {text.groups.map((group: string, index: number) => <span class={`ex-group-key--${index}`}>{group}</span>)}
+        </p>
+        <div class="ex-spaces">
+          {[['rest', t.rest], ['movie', t.movie]].map(([key, label]) => (
+            <div class={`ex-space-card ex-space-card--${key}`} data-space-view={key}>
+              <p class={`ex-brain-label ex-brain-label--${key}`}>{label}</p>
+              <canvas class="ex-group-traces" data-flex="4" data-traces aria-label={`${t.groupTraces}, ${label}`}></canvas>
+              <div class="ex-space-wrap">
+                <canvas class="ex-space" data-flex="2" data-space aria-label={`${t.space}, ${label}`}></canvas>
+                <div class="ex-space-labels" data-space-labels aria-hidden="true"></div>
+              </div>
+            </div>
+          ))}
         </div>
         <div class="ex-layers" role="group" aria-label={t.whatToShow}>
           <button type="button" data-layer="point" aria-pressed="true">{t.layers[0]}</button>
@@ -314,7 +307,7 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
           <p>Når aktiviteten endrer seg, flytter hjernetilstanden seg. Veien den tegner over tid, er <strong>banen</strong>, og den delen av koordinatsystemet den besøker, er <strong>tilstandsrommet</strong>. Det er disse to studien handler om.</p>
           <p>Problemet er at ingen klarer å se for seg hundrevis av dimensjoner. En vanlig løsning er <strong>dimensjonsreduksjon</strong>, som bytter ut de mange aksene med noen få og samtidig tar vare på informasjonen vi er ute etter.</p>
           <p>Her er en enkel versjon med tre akser, gjennomsnittlig aktivitet i <strong class="ex-g1">sanse- og oppmerksomhetsnettverkene</strong>, i <strong class="ex-g2">kontroll- og de limbiske nettverkene</strong> og i <strong class="ex-g3">default mode-nettverket</strong>. Hjernetilstanden vises nå som en partikkel, <em class="ex-x">x(t)</em>, som beveger seg i et tredimensjonalt rom.</p>
-          <p>Selv i denne forenklede versjonen er banen vanskelig å lese. Den vandrer rundt uten noe tydelig mønster. Målet vårt var en annen type dimensjonsreduksjon, der de nye aksene kommer fra formen på selve tilstandsrommet og gjør banen lett å lese.</p>
+          <p>Selv i denne forenklede versjonen er banen vanskelig å lese. Den vandrer rundt uten noe tydelig mønster. Målet vårt var en annen type dimensjonsreduksjon, der de nye aksene ikke velges av oss, men kommer fra formen på selve tilstandsrommet og gjør banen lett å lese.</p>
         </>
       ) : (
         <>
@@ -323,7 +316,7 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
           <p>As the activity changes, the brain state moves. The path it traces over time is its <strong>trajectory</strong>, and the part of the coordinate system it visits is its <strong>state space</strong>. These two are the focus of this study.</p>
           <p>The catch is that nobody can picture hundreds of dimensions. A common fix is <strong>dimensionality reduction</strong>, which replaces the many axes with a few, while keeping the information of interest.</p>
           <p>Here is a simple version with three axes, the average activity of the <strong class="ex-g1">sensory and attention</strong> networks, the <strong class="ex-g2">control and limbic</strong> networks and the <strong class="ex-g3">default mode</strong> network. The brain state is now shown as a particle, <em class="ex-x">x(t)</em>, moving through 3D space.</p>
-          <p>Even in this simplified view, however, the trajectory is hard to read. It wanders with no obvious pattern. Our goal was a different kind of dimensionality reduction, one whose new axes come from the shape of the state space itself and make the trajectory easy to read.</p>
+          <p>Even in this simplified view, however, the trajectory is hard to read. It wanders with no obvious pattern. Our goal was a different kind of dimensionality reduction, one where the new axes are not picked by us but come from the shape of the state space itself, and make the trajectory easy to read.</p>
         </>
       )}
     </div>
@@ -333,49 +326,62 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
   <section class="ex-section" id="cycles" data-kappa-explorer>
     <div class="ex-text ex-reveal">
       <p class="ex-step"><span>03</span> {t.steps[2]}</p>
-      <figure class="ex-card ex-kappa ex-reveal">
-        <div class="ex-toggle ex-condition-top" role="group" aria-label={t.whichRecording}>
-          <button type="button" data-kappa-condition="rest" aria-pressed="true">{t.rest}</button>
-          <button type="button" data-kappa-condition="movie" aria-pressed="false">{t.movie}</button>
-        </div>
+      <figure class="ex-card ex-kappa ex-figure--full ex-reveal">
         <div class="ex-kappa-top">
           <label class="ex-slider ex-slider--kappa">
-            <span>κ = <output data-kappa-value>0.06</output></span>
+            <span>κ = <output data-kappa-value>0.14</output></span>
             <input class="ex-range" type="range" data-kappa aria-label="kappa" />
             <span class="ex-slider-ends"><span>{t.stricter}</span><span>{t.looser}</span></span>
           </label>
+          <button class="ex-play ex-play--pill" type="button" data-kappa-play data-playing="true" data-label-play={text.play} data-label-pause={text.pause}>
+            <svg class="ex-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+            <svg class="ex-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"></path></svg>
+            <span class="ex-icon-play">{text.play}</span>
+            <span class="ex-icon-pause">{text.pause}</span>
+          </button>
         </div>
-        <p class="ex-order" data-order aria-live="polite"></p>
-        <p class="ex-kappa-caption" data-kappa-caption></p>
-        <div class="ex-kappa-body">
-          <div class="ex-matrix-wrap">
-            <p class="ex-panel-label">{t.neighbours}</p>
-            <canvas class="ex-matrix" data-matrix aria-label={t.matrix}></canvas>
-            <p class="ex-panel-label">{t.modesFound}</p>
-            <canvas class="ex-strip" data-strip aria-label={t.strip}></canvas>
-          </div>
-          <div>
-            <canvas class="ex-stack" data-stack aria-label={t.stack}></canvas>
-          </div>
+        <div class="ex-spaces ex-kappa-columns">
+          {[['rest', t.rest], ['movie', t.movie]].map(([key, label]) => (
+            <div class={`ex-space-card ex-space-card--${key} ex-kappa-card`} data-kappa-panel={key}>
+              <p class={`ex-brain-label ex-brain-label--${key}`}>{label}</p>
+              <p class="ex-order" data-order aria-live="polite"></p>
+              <p class="ex-kappa-caption" data-kappa-caption></p>
+              <div class="ex-kappa-body">
+                <div class="ex-matrix-wrap">
+                  <p class="ex-panel-label">{t.neighbours}</p>
+                  <canvas class="ex-matrix" data-matrix aria-label={`${t.matrix}, ${label}`}></canvas>
+                  <div class="ex-legend ex-matrix-legend" aria-hidden="true"><span>{t.weakLink}</span><i></i><span>{t.strongLink}</span></div>
+                  <p class="ex-panel-label">{t.modesFound}</p>
+                  <canvas class="ex-strip" data-strip aria-label={`${t.strip}, ${label}`}></canvas>
+                </div>
+                <div>
+                  <canvas class="ex-stack" data-stack aria-label={`${t.stack}, ${label}`}></canvas>
+                </div>
+              </div>
+              <p class="ex-state" data-state aria-hidden="true"><span class="state-label"><i>x</i><sup>(<span data-state-order>0</span>)</sup>(<i>t</i>) =</span></p>
+            </div>
+          ))}
         </div>
       </figure>
       {no ? (
         <>
           <p>Rammeverket vårt bygger på en velkjent metode, <strong>Laplacian eigenmaps</strong>. Den knytter hvert øyeblikk i en måling til alle de andre, sterkere jo likere de er, slik at like øyeblikk blir nære <strong>naboer</strong>. Ut fra disse forbindelsene finner den nye akser, ordnet fra den jevneste til den minst jevne. Aksene følger formen på selve tilstandsrommet i stedet for å være valgt for hånd, og leser man dem i tidsrekkefølge, tegner de banen.</p>
-          <p>Vår versjon, <strong>von Mises Laplacian eigenmaps</strong>, er en toroidal variant, laget for data som går i sirkel. I stedet for hele signalet bruker den bare <strong>fasen</strong> til den målte aktiviteten, altså hvor hvert område er i sin egen stigning og nedgang. Vi valgte dette fordi timing er sentralt for hvordan nevral aktivitet er organisert. To øyeblikk er like når områdene er på de samme punktene i stigningen og nedgangen sin.</p>
+          <p>Vår versjon, <strong>von Mises Laplacian eigenmaps</strong>, er laget for data som går i sirkel. I stedet for hele signalet bruker den bare <strong>fasen</strong> til den målte aktiviteten, altså hvor hvert område er i sin egen stigning og nedgang. Vi valgte dette fordi timing er sentralt for hvordan nevral aktivitet er organisert. To øyeblikk er like når områdene er på de samme punktene i stigningen og nedgangen sin.</p>
           <p>Dette endrer bildet fra tidligere litt. Aksen til hvert område blir en sirkel, fasen, så herfra beveger hjernetilstanden seg gjennom et tilstandsrom av faser i stedet for aktivitet.</p>
           <p>Hvis aktiviteten går i sykluser, kommer aksene i par, som sinus og cosinus, som sammen tegner en sirkel. Hvert par danner en skive som hjernetilstanden går rundt på. Et par regnes som en <strong>mode</strong> bare hvis det henger tettere sammen enn i omstokkede data og er jevnere enn hvert områdes egen rytme kan forklare, altså at områdene samarbeider.</p>
-          <p>Én innstilling, <strong>κ</strong> (kappa), bestemmer hvor raskt forbindelsene svekkes når to øyeblikk blir mindre like. Er den for streng, er for få øyeblikk sterkt forbundet til at noe vises. Løsner man på den, dukker modene opp én etter én. Antallet moder funnet på rad, regnet fra den jevneste, kalles <strong>ordenen</strong>.</p>
-          <p>Det von Mises Laplacian eigenmaps finner, er at hjernens aktivitet kan deles opp i adskilte <strong>sykluser</strong>, modene, som hver roterer på sin egen skive. Sammen gir de et nytt koordinatsystem for banen til hjernetilstanden. På hver skive har hjernetilstanden en tydelig <strong>fase</strong>, hvor den er i syklusen, og en <strong>radius</strong>, hvor sterkt syklusen viser seg. Dermed kan vi i ethvert øyeblikk ganske enkelt spørre hvor hjernen er i hver av syklusene sine.</p>
+          <p>Én innstilling, <strong>κ</strong> (kappa), bestemmer hvor raskt forbindelsene svekkes når to øyeblikk blir mindre like. Er den for streng, er for få øyeblikk sterkt forbundet til at noe vises. Løsner man på den, dukker modene opp én etter én. Antallet moder funnet på rad, regnet fra den jevneste, kalles <strong>ordenen</strong>, <i>M</i>, som vises i figuren som hevet skrift i <i>x</i><sup>(<i>M</i>)</sup>(<i>t</i>).</p>
+          <p>Det von Mises Laplacian eigenmaps finner, er at hjernens aktivitet kan deles opp i adskilte <strong>sykluser</strong>, modene, som hver roterer på sin egen skive. Sammen gir de et nytt koordinatsystem for banen til hjernetilstanden. På hver skive har hjernetilstanden en tydelig posisjon, fasen sin, hvor den er i syklusen, og en <strong>radius</strong>, hvor sterkt syklusen viser seg.</p>
+          <p>Sett figuren på pause, så viser linjen nederst hjernetilstanden i akkurat det øyeblikket, en sum over modene med én radius og én fase for hver. Trykk på spill av igjen, og hver fase dreier jevnt rundt skiven sin mens modene henger sammen med hverandre. Sammen oppfører de seg som <strong>koblede oscillatorer</strong>, en velkjent type system med etablerte verktøy for å beskrive og forutsi det. Dette perspektivet gir oss dermed både en veldefinert hjernetilstand i hvert øyeblikk og en dynamikk som er regelmessig og forutsigbar.</p>
         </>
       ) : (
         <>
           <p>Our framework builds on a well-known method, <strong>Laplacian eigenmaps</strong>. It links every moment of a recording to every other, more strongly the more alike they are, so that similar moments become close <strong>neighbours</strong>. From these links it finds new axes, ordered from the smoothest to the least smooth. The axes follow the shape of the state space itself, rather than being picked by hand, and read in time order they trace the trajectory.</p>
-          <p>Our version, <strong>von Mises Laplacian eigenmaps</strong>, is its toroidal formulation, built for data that goes round in circles. Instead of the full signal, it uses only the <strong>phase</strong> of the measured activity, where each region is in its own rise and fall. We chose this because timing is central to how neural activity is organised. Two moments are alike when the regions are at the same points in their rise and fall.</p>
+          <p>Our version, <strong>von Mises Laplacian eigenmaps</strong>, is built for data that goes round in circles. Instead of the full signal, it uses only the <strong>phase</strong> of the measured activity, where each region is in its own rise and fall. We chose this because timing is central to how neural activity is organised. Two moments are alike when the regions are at the same points in their rise and fall.</p>
           <p>This changes the picture from before slightly. Each region’s axis becomes a circle, its phase, so from here on the brain state moves through a state space of phases rather than of activity.</p>
           <p>If the activity moves in cycles, the axes come in pairs, like the sine and cosine that together draw a circle. Each pair forms a disc, with the brain state turning around it. A pair counts as a <strong>mode</strong> only if it pairs up more tightly than in scrambled data, and is smoother than each region’s own rhythm could explain, meaning the regions are working together.</p>
-          <p>One dial, <strong>κ</strong> (kappa), sets how quickly the links fade as two moments grow less alike. Too strict, and too few moments are strongly linked for anything to show. Loosen it, and the modes appear one by one. The number of modes found in a row, starting from the smoothest, is the <strong>order</strong>.</p>
-          <p>What von Mises Laplacian eigenmaps finds is that the brain’s activity can be broken down into distinct <strong>cycles</strong>, the modes, each turning on its own disc. Together they give a new coordinate system for the brain state trajectory. On each disc, the brain state has a clear <strong>phase</strong>, where it is in the cycle, and a <strong>radius</strong>, how strongly the cycle shows. So at any moment we can simply ask where the brain is on each of its cycles.</p>
+          <p>One dial, <strong>κ</strong> (kappa), sets how quickly the links fade as two moments grow less alike. Too strict, and too few moments are strongly linked for anything to show. Loosen it, and the modes appear one by one. The number of modes found in a row, starting from the smoothest, is the <strong>order</strong>, <i>M</i>, shown in the figure as the superscript in <i>x</i><sup>(<i>M</i>)</sup>(<i>t</i>).</p>
+          <p>What von Mises Laplacian eigenmaps finds is that the brain’s activity can be broken down into distinct <strong>cycles</strong>, the modes, each turning on its own disc. Together they give a new coordinate system for the brain state trajectory. On each disc, the brain state has a clear position, its phase, where it is in the cycle, and a <strong>radius</strong>, how strongly the cycle shows.</p>
+          <p>Pause the figure, and the line at the bottom shows the brain state at that moment, a sum over the modes with one radius and one phase for each. Press play again, and each phase turns steadily round its disc while the modes stay linked to one another. Together they behave as <strong>coupled oscillators</strong>, a well-known kind of system with established tools to describe and predict it. This view therefore gives us both a well-defined brain state at every moment and dynamics that are regular and predictable.</p>
         </>
       )}
     </div>
@@ -390,9 +396,9 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
         <figcaption>{t.cohortCaption}</figcaption>
       </figure>
       {no ? (
-        <p>Er dette bare én heldig hjerne? For å finne ut av det kjørte vi von Mises Laplacian eigenmaps på alle de 1 416 målingene. Alle målingene hadde minst én mode, så godt som alle hadde to, og nesten halvparten hadde seks. Film ga litt flere moder enn hvile. Siden alle målingene får samme form, kan hver av dem studeres for seg og samtidig sammenlignes direkte med de andre.</p>
+        <p>Er dette bare én heldig hjerne? For å finne ut av det kjørte vi von Mises Laplacian eigenmaps på alle de 1 416 målingene. Alle målingene hadde minst én mode, så godt som alle hadde to, og omtrent halvparten hadde seks. Film ga litt flere moder enn hvile. Siden alle målingene får samme form, kan hver av dem studeres for seg og samtidig sammenlignes direkte med de andre.</p>
       ) : (
-        <p>Is this just one lucky brain? To find out, we ran von Mises Laplacian eigenmaps on all 1,416 recordings. Every recording had at least one mode, almost all had two, and nearly half had six. Movies brought out slightly more modes than rest. Because every recording takes the same form, each one can be studied on its own and also compared directly with the others.</p>
+        <p>Is this just one lucky brain? To find out, we ran von Mises Laplacian eigenmaps on all 1,416 recordings. Every recording had at least one mode, almost all had two, and about half had six. Movies brought out slightly more modes than rest. Because every recording takes the same form, each one can be studied on its own and also compared directly with the others.</p>
       )}
     </div>
   </section>
@@ -400,15 +406,12 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
   <section class="ex-section" id="meaning" data-findings>
     <div class="ex-text ex-reveal">
       <p class="ex-step"><span>05</span> {t.steps[4]}</p>
-      <figure class="ex-card ex-reveal">
+      <figure class="ex-card ex-figure--full ex-reveal">
         <div class="ex-toggles">
           <div class="ex-toggle" role="group" aria-label={t.mode}>
             <button type="button" data-mode="1" aria-pressed="true">{t.mode} 1</button>
             <button type="button" data-mode="2" aria-pressed="false">{t.mode} 2</button>
-          </div>
-          <div class="ex-toggle" role="group" aria-label={t.whatPeopleDoing}>
-            <button type="button" data-coupling-condition="rest" aria-pressed="true">{t.rest}</button>
-            <button type="button" data-coupling-condition="movie" aria-pressed="false">{t.movie}</button>
+            <button type="button" data-mode="12" aria-pressed="false">{t.modeDifference}</button>
           </div>
           <div class="ex-toggle" role="group" aria-label={t.averageOrParticipant}>
             <button type="button" data-coupling-view="average" aria-pressed="true">{t.average}</button>
@@ -423,7 +426,16 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
           <input class="ex-range" type="range" min="0" max="176" value="0" data-people-index aria-label={t.whichParticipant} />
           <span class="ex-time" data-people-label></span>
         </div>
-        <canvas class="ex-brain ex-brain--card" data-coupling-brain aria-label={t.couplingBrain}></canvas>
+        <div class="ex-brains">
+          {[['rest', t.rest], ['movie', t.movie], ['difference', t.restMinusMovie]].map(([key, label]) => (
+            <div class="ex-brain-panel">
+              <p class={`ex-brain-label ex-brain-label--${key}`}>{label}</p>
+              <canvas class="ex-brain ex-brain--trio" data-coupling-brain={key} aria-label={`${t.couplingBrain}, ${label}`}></canvas>
+            </div>
+          ))}
+          <p class="ex-scale ex-scale--wide" data-coupling-scale="level"><span>{t.couplingScale}</span><b></b><i></i><b></b></p>
+          <p class="ex-scale" data-coupling-scale="difference"><span>{t.restMinusMovie}</span><b></b><i></i><b></b></p>
+        </div>
         <div class="ex-coupling-bars" data-coupling-bars></div>
         <figcaption>{t.couplingCaption}</figcaption>
       </figure>
@@ -432,7 +444,7 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
           <p>En ryddig fremstilling av hjernens aktivitet er bare nyttig hvis den forteller oss noe om hjernen. For å sjekke det målte vi <strong>koblingen</strong> mellom hvert nettverk og hver mode, altså hvor tett synkronien i nettverket stiger og synker med styrken til moden. Vi tok gjennomsnittet over målingene til hver deltaker, og deretter over alle de 177 deltakerne.</p>
           <p>Hjerner varierer mye fra person til person, og til og med fra én måling til den neste (Finn mfl., 2015; Noble mfl., 2019), så stor spredning mellom deltakerne er ventet. Det vi ser etter, er mønsteret som holder i gjennomsnitt.</p>
           <h3>Mode 1, hele hjernen i takt</h3>
-          <p>Den første moden følger hvor i takt hele hjernen er, og er sterkest når alle områdene stiger og synker sammen. Sanse- og oppmerksomhetsnettverkene følger den tettest, og nettverkene for følelser, planlegging og indre tanker minst, omtrent som hjernens prosesseringshierarki, fra sansene til abstrakt tenkning.</p>
+          <p>Den første moden følger hvor i takt hele hjernen er, og er sterkest når alle områdene stiger og synker sammen. Sanse- og oppmerksomhetsnettverkene følger den tettest, og nettverkene for følelser, planlegging og indre tanker minst, omtrent som hjernens prosesseringshierarki, fra sansene til abstrakt tenkning. Under film følger sanse- og oppmerksomhetsnettverkene den litt mindre tett, og de andre litt tettere.</p>
           <h3>Mode 2, default mode-nettverket</h3>
           <p>I de fleste målingene er den andre moden en egen syklus som veksler med den første. I hvile er default mode-nettverket, nettverket for indre tanker, det eneste som tydelig følger den. Under film svekkes denne koblingen, som om filmen trekker nettverket bort.</p>
           <h3>Et felles mønster som endrer seg med situasjonen</h3>
@@ -443,7 +455,7 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
           <p>A tidy representation of the brain’s activity is only useful if it tells us something about the brain. To check, we measured the <strong>coupling</strong> between each network and each mode, how closely the network’s synchrony rises and falls with the strength of the mode. We averaged it over each participant’s recordings, and then across all 177 participants.</p>
           <p>Brains differ a lot from person to person, and even from one recording to the next (Finn et al., 2015; Noble et al., 2019), so a wide spread between participants is expected. What we look for is the pattern that holds on average.</p>
           <h3>Mode 1, the whole brain in step</h3>
-          <p>The first mode tracks how in step the whole brain is, and is strongest when all regions rise and fall together. The sensory and attention networks follow it most closely, and the networks for emotion, planning and inner thought least, broadly like the brain’s processing hierarchy, from the senses to abstract thought.</p>
+          <p>The first mode tracks how in step the whole brain is, and is strongest when all regions rise and fall together. The sensory and attention networks follow it most closely, and the networks for emotion, planning and inner thought least, broadly like the brain’s processing hierarchy, from the senses to abstract thought. During a movie, the sensory and attention networks follow it a little less closely, and the others a little more.</p>
           <h3>Mode 2, the default mode network</h3>
           <p>In most recordings, the second mode is a separate cycle that takes turns with the first. At rest, the default mode network, the network for inner thought, is the only one that clearly follows it. During a movie, that link fades, as if the film pulls the network away.</p>
           <h3>A shared pattern that shifts with the condition</h3>
@@ -458,12 +470,12 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
     {no ? (
       <>
         <h2>En ny måte å se hjernen på</h2>
-        <p>I denne studien har vi utviklet et nytt verktøy, von Mises Laplacian eigenmaps, og et rammeverk rundt det som gir en ny måte å se hjernens aktivitet på. Tilstanden hjernen din er i akkurat nå, blir da hvor den er i hver av noen få sykluser, og hvor sterkt hver syklus viser seg. Og fordi de første syklusene går jevnt og forutsigbart, kan dette perspektivet bidra til å bygge bro mellom analyse og modellering av hjernen, et av de store uløste problemene i nevrovitenskapen.</p>
+        <p>Hjernens organisering er vanskelig å se i aktiviteten. I denne studien har vi derfor utviklet von Mises Laplacian eigenmaps, et rammeverk som lar aktiviteten selv vise hvordan den er organisert, i stedet for at vi leter etter det. Det den viser, er noen få sykluser som går gjennom hele hjernen. Tilstanden hjernen din er i akkurat nå, blir da hvor den er i hver av dem, og hvor sterkt hver av dem viser seg. Og fordi de første syklusene går jevnt og forutsigbart, som koblede oscillatorer, kan dette perspektivet også bidra til å bygge bro mellom analyse og modellering av hjernen, et av de store uløste problemene i nevrovitenskapen.</p>
       </>
     ) : (
       <>
         <h2>A new way of looking at the brain</h2>
-        <p>In this study we built a new tool, von Mises Laplacian eigenmaps, and a framework around it that gives a new way of looking at the brain’s activity. The state your brain is in at any moment becomes where it is on each of a few cycles, and how strongly each cycle shows. And because the leading cycles turn smoothly and predictably, this view could help bridge the gap between analysing the brain and modelling it, one of the standing problems in neuroscience.</p>
+        <p>The brain’s organisation is hard to see in its activity. In this study we therefore built von Mises Laplacian eigenmaps, a framework that lets the activity show how it is organised, rather than us searching for it. What it shows is a few cycles running through the whole brain. The state your brain is in at any moment then becomes where it is on each of them, and how strongly each one shows. And because the leading cycles turn smoothly and predictably, as coupled oscillators, this view could also help bridge the gap between analysing the brain and modelling it, one of the standing problems in neuroscience.</p>
       </>
     )}
   </section>
@@ -477,16 +489,16 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
   // Text flows around each figure. Two rules keep it tidy:
   // 1. A paragraph that would start beside a figure and run on below it is moved wholly below
   //    it, so no paragraph is split across two widths.
-  // 2. The figure's width is chosen (within a range) so the text beside it ends as close as
-  //    possible to the figure's bottom, leaving little empty space next to it.
+  // 2. The figure is as wide as it can be without hanging below the text beside it. When it
+  //    would hang, its flexible panels (marked data-flex with their widest allowed shape) are
+  //    made flatter to fit, and only then is the figure made narrower.
   // Offsets (not screen boxes) are used so the reveal animation's shift doesn't matter.
-  const WIDTHS = [44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64];
-  const PREFERRED = 55;
+  const WIDTHS = [64, 62, 60, 58, 56, 54, 52, 50, 48, 46, 44, 42, 40, 38, 36];
 
   const blocksOf = (text: HTMLElement, figure: HTMLElement) =>
     [...text.children].filter((el): el is HTMLElement => el !== figure && el.tagName !== 'FIGURE');
 
-  /** Moves a split paragraph below the figure; returns the empty height left beside the figure. */
+  /** Moves a split paragraph below the figure; returns how far the figure hangs below the text beside it. */
   const keepParagraphsWhole = (figure: HTMLElement, blocks: HTMLElement[]) => {
     blocks.forEach((el) => (el.style.clear = ''));
     const bottom = figure.offsetTop + figure.offsetHeight;
@@ -501,27 +513,63 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
       }
       textEnd = el.offsetTop + el.offsetHeight;
     }
-    // A figure hanging below the text looks worse than one ending a little above it.
-    return bottom > textEnd ? (bottom - textEnd) * 2 : textEnd - bottom;
+    return Math.max(0, bottom - textEnd);
   };
 
   const fit = (text: HTMLElement) => {
     const figure = text.querySelector<HTMLElement>(':scope > figure');
     if (!figure) return;
     const blocks = blocksOf(text, figure);
+    const flexible = [...figure.querySelectorAll<HTMLElement>('[data-flex]')];
+    const unflatten = () => flexible.forEach((el) => { el.style.height = ''; el.style.aspectRatio = ''; });
+    // Takes `hang` pixels off the flexible panels, in proportion to how much each row of them
+    // can give; panels side by side (the same top) share a row and shrink together.
+    const flatten = (hang: number) => {
+      const rows = new Map<number, HTMLElement[]>();
+      flexible.forEach((el) => {
+        const top = Math.round(el.getBoundingClientRect().top);
+        rows.set(top, [...(rows.get(top) ?? []), el]);
+      });
+      const groups = [...rows.values()];
+      const room = groups.map((row) => Math.min(...row.map((el) => Math.max(0, el.offsetHeight - el.offsetWidth / Number(el.dataset.flex)))));
+      const total = room.reduce((a, b) => a + b, 0);
+      if (total < hang) return false;
+      const heights = groups.map((row, i) => row.map((el) => el.offsetHeight - (hang * room[i]) / total));
+      groups.forEach((row, i) => row.forEach((el, j) => { el.style.aspectRatio = 'auto'; el.style.height = `${heights[i][j]}px`; }));
+      return true;
+    };
+    const setWidth = (width: number) => {
+      unflatten();
+      figure.style.width = `${width}%`;
+      return keepParagraphsWhole(figure, blocks);
+    };
     figure.style.width = '';
+    unflatten();
     if (getComputedStyle(figure).float === 'none') {
       blocks.forEach((el) => (el.style.clear = ''));
       return;
     }
-    let best = { score: Infinity, width: PREFERRED };
-    for (const width of WIDTHS) {
-      figure.style.width = `${width}%`;
-      const score = keepParagraphsWhole(figure, blocks) + Math.abs(width - PREFERRED) * 2;
-      if (score < best.score) best = { score, width };
+    const fits = (hang: number) => hang <= 4;
+    // 1. The widest width, down to half the text, that fits as it is.
+    let chosen = WIDTHS.filter((width) => width >= 50).find((width) => fits(setWidth(width)));
+    // 2. Otherwise the widest width that fits once its panels are flattened.
+    if (chosen === undefined) {
+      for (const width of WIDTHS) {
+        let hang = setWidth(width);
+        if (!fits(hang) && flatten(hang)) hang = keepParagraphsWhole(figure, blocks);
+        if (!fits(hang) && flatten(hang)) hang = keepParagraphsWhole(figure, blocks);
+        if (fits(hang)) {
+          chosen = width;
+          break;
+        }
+      }
     }
-    figure.style.width = `${best.width}%`;
-    keepParagraphsWhole(figure, blocks);
+    // 3. Otherwise narrowing barely helps, so keep the widest width that hangs little more than the least.
+    if (chosen === undefined) {
+      const hangs = WIDTHS.map(setWidth);
+      const allowed = Math.min(...hangs) + 40;
+      setWidth(WIDTHS[hangs.findIndex((hang) => hang <= allowed)]);
+    }
     fitted.set(figure, figure.offsetHeight);
   };
   const fitted = new WeakMap<HTMLElement, number>();
@@ -565,7 +613,7 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
 
 <style>
   .explainer {
-    --ex-width: min(calc(100% - (var(--page-gutter) * 2)), 1280px);
+    --ex-width: min(calc(100% - (var(--page-gutter) * 2)), var(--maximum-width));
     --ex-mode: #2a8c86;
     --ex-accent: #c2185b;
     --ex-card: color-mix(in srgb, var(--surface) 45%, var(--background));
@@ -615,62 +663,6 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
   .ex-paper {
     width: var(--ex-width);
     margin: 0 auto;
-  }
-
-  /* Chapters: a quiet column of dots on wide screens. */
-  .ex-chapters {
-    position: fixed;
-    top: 50%;
-    right: clamp(0.75rem, 1.5vw, 1.75rem);
-    z-index: 5;
-    display: none;
-    flex-direction: column;
-    gap: 0.9rem;
-    transform: translateY(-50%);
-  }
-
-  .ex-chapters a {
-    position: relative;
-    width: 0.6rem;
-    height: 0.6rem;
-    border: 1.5px solid var(--muted);
-    border-radius: 50%;
-    transition: background 200ms ease, transform 200ms ease;
-  }
-
-  .ex-chapters a span {
-    position: absolute;
-    top: 50%;
-    right: 1.3rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 0.4rem;
-    color: var(--background);
-    background: var(--text);
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(4px, -50%);
-    transition: opacity 160ms ease, transform 160ms ease;
-  }
-
-  .ex-chapters a:hover span,
-  .ex-chapters a:focus-visible span {
-    opacity: 1;
-    transform: translate(0, -50%);
-  }
-
-  .ex-chapters a.is-active {
-    background: var(--text);
-    border-color: var(--text);
-    transform: scale(1.25);
-  }
-
-  @media (min-width: 1300px) {
-    .ex-chapters {
-      display: flex;
-    }
   }
 
   /* Gentle entrance as each part scrolls into view. */
@@ -820,17 +812,17 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
   .ex-step {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem !important;
+    gap: 0.9rem;
+    margin-bottom: 1.5rem !important;
     color: var(--muted);
-    font-size: 0.8rem !important;
+    font-size: 1.05rem !important;
     font-weight: 700;
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
   }
 
   .ex-step span {
-    padding: 0.2rem 0.55rem;
+    padding: 0.3rem 0.75rem;
     border-radius: 999px;
     color: var(--background);
     background: var(--text);
@@ -870,6 +862,7 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
 
   .ex-coupling-bars + figcaption {
     margin-top: 1.75rem;
+    text-align: left;
   }
 
   .ex-controls[hidden] {
@@ -912,6 +905,49 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
 
   .ex-play .ex-icon-play,
   .ex-play[data-playing='false'] .ex-icon-pause {
+    display: none;
+  }
+
+  /* Labelled play/pause, on the kappa line at the top right of figure 3. */
+  .ex-kappa-top {
+    position: relative;
+  }
+
+  .ex-play--pill {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: auto;
+    height: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.95rem 0.4rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text);
+    background: var(--background);
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: border-color 160ms ease;
+  }
+
+  .ex-play--pill:hover {
+    border-color: var(--text);
+  }
+
+  .ex-play--pill svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .ex-play--pill .ex-icon-pause,
+  .ex-play--pill[data-playing='false'] .ex-icon-play {
+    display: inline;
+  }
+
+  .ex-play--pill .ex-icon-play,
+  .ex-play--pill[data-playing='false'] .ex-icon-pause {
     display: none;
   }
 
@@ -990,15 +1026,135 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
     background: var(--text);
   }
 
+  /* Chapter 1: an outlined rest column and movie column, each running from its heading
+     through its brain to its traces, under a shared network key. */
+  .ex-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    column-gap: 0.75rem;
+  }
+
+  .ex-split > .ex-split--rest {
+    grid-column: 1;
+  }
+
+  .ex-split > .ex-split--movie {
+    grid-column: 2;
+  }
+
+  .ex-split-frame {
+    grid-row: 1 / -1;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .explainer .ex-split-head {
+    grid-row: 1;
+    padding-top: 0.7rem;
+  }
+
+  .ex-split .ex-brain--pair {
+    grid-row: 2;
+  }
+
   .ex-traces {
+    grid-row: 3;
     width: 100%;
-    height: 15rem;
+    aspect-ratio: 1.15;
     display: block;
-    margin-top: 1rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .explainer .ex-legend--below {
+    margin: 0.9rem 0 0;
+  }
+
+  .explainer .ex-legend--below i {
+    width: min(18rem, 45%);
+  }
+
+  /* The rest and movie headings, larger where they head whole columns. */
+  .explainer .ex-split-head,
+  .explainer .ex-space-card .ex-brain-label {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  :global(:root[data-theme='dark']) .explainer .ex-brain-label--rest {
+    color: #8db4ea;
+  }
+
+  :global(:root[data-theme='dark']) .explainer .ex-brain-label--movie {
+    color: #e8a95a;
   }
 
   .ex-brain--card {
     aspect-ratio: 1.45;
+  }
+
+  /* Rest, movie and their difference side by side, with their colour scales below. */
+  .ex-brains {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .explainer .ex-brain-label {
+    margin: 0;
+    max-width: none;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .explainer .ex-brain-label--rest {
+    color: #3d74b0;
+  }
+
+  .explainer .ex-brain-label--movie {
+    color: #d08a2e;
+  }
+
+  .ex-brain--trio {
+    aspect-ratio: 1.5;
+  }
+
+  .ex-brain--pair {
+    aspect-ratio: 1.15;
+  }
+
+  .explainer .ex-scale {
+    display: grid;
+    grid-template-columns: auto minmax(0, 14rem) auto;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    margin: 0;
+    max-width: none;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ex-scale--wide {
+    grid-column: span 2;
+  }
+
+  .ex-scale span {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  .ex-scale b {
+    font-weight: 500;
+  }
+
+  .ex-scale i {
+    height: 0.55rem;
+    border-radius: 999px;
   }
 
   .ex-networks {
@@ -1047,14 +1203,68 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
     width: 7rem;
     height: 0.5rem;
     border-radius: 999px;
-    background: linear-gradient(90deg, #2c5cb8, #ede6cc, #cc3829);
+    background: linear-gradient(90deg, #f5edd6, #1a2117);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  :global(:root[data-theme='dark']) .ex-legend i {
+    background: linear-gradient(90deg, #384233, #fff0ad);
   }
 
   .ex-group-traces {
     width: 100%;
-    height: 7.5rem;
+    aspect-ratio: 2.6;
     display: block;
+    margin-top: 0.4rem;
   }
+
+  /* Rest and movie side by side, each an outlined card with its signals above its state space. */
+  .ex-spaces {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .ex-space-card {
+    min-width: 0;
+    padding: 0.6rem 0.6rem 0.2rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .explainer .ex-group-key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.25rem;
+    margin: 0 0 0.75rem;
+    max-width: none;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .ex-group-key span,
+  .ex-group-key :global(span) {
+    white-space: nowrap;
+  }
+
+  .ex-group-key span::before,
+  .ex-group-key :global(span)::before {
+    content: '';
+    display: inline-block;
+    width: 0.9rem;
+    height: 2px;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+    background: currentColor;
+  }
+
+  .ex-group-key--0 { color: #3a6fb5; }
+  .ex-group-key--1 { color: #8a4fc4; }
+  .ex-group-key--2 { color: #c23b3b; }
+  :global(:root[data-theme='dark']) .ex-group-key--0 { color: #8db4ea; }
+  :global(:root[data-theme='dark']) .ex-group-key--1 { color: #c39af0; }
+  :global(:root[data-theme='dark']) .ex-group-key--2 { color: #f08a80; }
 
   .ex-space-wrap {
     position: relative;
@@ -1062,7 +1272,7 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
 
   .ex-space {
     width: 100%;
-    aspect-ratio: 1.3;
+    aspect-ratio: 1;
     display: block;
     cursor: grab;
     touch-action: pan-y;
@@ -1142,6 +1352,32 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
     text-transform: uppercase;
   }
 
+  /* Centred over the plots, which sit a little right of their column to leave room
+     for the axis labels on their left. */
+  .ex-matrix-wrap .ex-panel-label {
+    padding-left: 1.1rem;
+    text-align: center;
+  }
+
+  /* Colour bar for the neighbours plot, in the plot's own colours (relative strength,
+     so no numbers). */
+  .ex-matrix-legend {
+    margin: 0.6rem 0 0;
+    padding-left: 1.1rem;
+    white-space: nowrap;
+  }
+
+  .ex-matrix-legend i {
+    flex: 0 1 6rem;
+    background: linear-gradient(90deg, rgb(251 241 207), rgb(31 92 88));
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  :global(:root[data-theme='dark']) .ex-matrix-legend i {
+    background: linear-gradient(90deg, rgb(43 53 41), rgb(255 239 174));
+  }
+
+  .ex-matrix-legend + .ex-panel-label,
   .ex-matrix + .ex-panel-label {
     margin-top: 1.5rem !important;
   }
@@ -1158,8 +1394,79 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
     align-items: start;
   }
 
-  .ex-condition-top {
-    margin: 0 auto 1rem;
+  /* The brain state written out under the discs, one [r, φ] term per mode found. */
+  .explainer .ex-state {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 0.2rem 0.45em;
+    white-space: nowrap;
+    min-height: 1.6em;
+    max-width: none;
+    margin: 0.75rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-family: Georgia, serif;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ex-state .state-label,
+  .ex-state :global(.state-term) {
+    color: #c2185b;
+  }
+
+  .ex-state :global(.state-term) {
+    display: none;
+    white-space: nowrap;
+    animation: ex-term-in 0.5s ease both;
+  }
+
+  :global(:root[data-theme='dark']) .ex-state .state-label,
+  :global(:root[data-theme='dark']) .ex-state :global(.state-term) {
+    color: #f06292;
+  }
+
+  .ex-state :global(.state-term.is-on) {
+    display: inline;
+  }
+
+  .ex-state :global(b) {
+    font-weight: 400;
+  }
+
+  .ex-state sup {
+    font-size: 0.7em;
+  }
+
+  .explainer .ex-state.is-wrapping {
+    flex-wrap: wrap;
+  }
+
+  /* Every term shown, unanimated, while the line measures how wide six terms are. */
+  .ex-state.is-measuring :global(.state-term) {
+    display: inline;
+    animation: none;
+  }
+
+  @keyframes ex-term-in {
+    from { opacity: 0; transform: translateY(0.3rem); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* Rest and movie side by side under the shared kappa slider. */
+  .ex-kappa-card {
+    padding: 0.9rem 1.1rem 1rem;
+  }
+
+  .ex-kappa-card .ex-order {
+    font-size: clamp(1.7rem, 2.2vw, 2.3rem) !important;
+  }
+
+  @media (max-width: 1100px) {
+    .ex-kappa-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .ex-matrix {
@@ -1196,7 +1503,7 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
 
   .ex-coupling-bars :global(.coupling-row) {
     display: grid;
-    grid-template-columns: 12.5rem minmax(0, 1fr) 5.5rem;
+    grid-template-columns: 12.5rem minmax(0, 1fr) 9rem;
     align-items: center;
     gap: 0.75rem;
     font-size: 0.85rem;
@@ -1226,12 +1533,12 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
     height: 1.1rem;
   }
 
-  /* The scale's baseline, a zero mark, the mean as a bar and ±1 s.d. as a whisker. */
+  /* The scale's baseline, a zero mark, and the rest and movie means as two bars. */
   .ex-coupling-bars :global(.coupling-track)::before {
     content: '';
     position: absolute;
     inset: 50% 0 auto;
-    height: 0.55rem;
+    height: 0.75rem;
     transform: translateY(-50%);
     border-radius: 999px;
     background: var(--border);
@@ -1248,23 +1555,26 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
 
   .ex-coupling-bars :global(.coupling-fill) {
     position: absolute;
-    top: 50%;
-    height: 0.55rem;
-    transform: translateY(-50%);
+    height: 0.32rem;
     border-radius: 2px;
     transition: left 400ms ease, width 400ms ease;
   }
 
-  .ex-coupling-bars :global(.coupling-spread) {
-    position: absolute;
+  /* Rest above, movie below, on the same scale. */
+  .ex-coupling-bars :global(.coupling-fill--rest) {
+    top: calc(50% - 0.34rem);
+  }
+
+  .ex-coupling-bars :global(.coupling-fill--movie) {
+    top: calc(50% + 0.02rem);
+  }
+
+  .ex-coupling-bars :global(.coupling-mean--rest) {
+    bottom: 50%;
+  }
+
+  .ex-coupling-bars :global(.coupling-mean--movie) {
     top: 50%;
-    height: 0.7rem;
-    transform: translateY(-50%);
-    border-left: 1.5px solid var(--text);
-    border-right: 1.5px solid var(--text);
-    background: linear-gradient(var(--text), var(--text)) center / 100% 1.5px no-repeat;
-    opacity: 0.75;
-    transition: left 400ms ease, width 400ms ease;
   }
 
   .ex-coupling-bars :global(.coupling-mean) {
@@ -1398,9 +1708,6 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
       max-height: 22rem;
     }
 
-    .ex-space {
-      max-height: 30rem;
-    }
 
     .ex-cite pre {
       white-space: pre-wrap;
@@ -1409,6 +1716,18 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
   }
 
   @media (max-width: 640px) {
+    .ex-space-card {
+      padding: 0.45rem 0.3rem 0.1rem;
+    }
+
+    .ex-space-labels :global(.space-label) {
+      font-size: 0.6rem;
+    }
+
+    .ex-space-labels :global(.space-label--point) {
+      font-size: 0.8rem;
+    }
+
     .ex-kappa-body {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1417,16 +1736,33 @@ const chapters = ['question', 'paper', 'listen', 'point', 'cycles', 'found', 'me
       height: 30rem;
     }
 
-    .ex-space {
-      aspect-ratio: 0.95;
-    }
 
     .ex-coupling-bars :global(.coupling-row) {
-      grid-template-columns: 8.5rem minmax(0, 1fr) 4.6rem;
+      grid-template-columns: 6.2rem minmax(0, 1fr) 6.4rem;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+    }
+
+    /* The three brains stay in a row; their colour scales stack below them. */
+    .ex-brains {
+      gap: 0.4rem 0.5rem;
+    }
+
+    .ex-brain--trio {
+      aspect-ratio: 1.15;
+    }
+
+    .ex-scale--wide,
+    .explainer .ex-scale {
+      grid-column: 1 / -1;
     }
 
     .ex-traces {
-      height: 16rem;
+      aspect-ratio: 0.75;
+    }
+
+    .ex-split {
+      column-gap: 0.5rem;
     }
 
     .ex-cite pre {

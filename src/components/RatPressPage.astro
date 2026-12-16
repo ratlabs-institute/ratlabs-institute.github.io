@@ -28,7 +28,6 @@ const papers = academicsForLanguage(await getCollection('research'), language)
 <div class="ratpress-page">
   <header class="ratpress-heading">
     <div>
-      <span>{copy.kicker}</span>
       <h1>RatPress</h1>
     </div>
     <p>{copy.introduction}</p>
@@ -55,16 +54,8 @@ const papers = academicsForLanguage(await getCollection('research'), language)
     border-bottom: 1px solid var(--border);
   }
 
-  .ratpress-heading span {
-    color: var(--muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-  }
-
   .ratpress-heading h1 {
-    margin: 1.5rem 0 0;
+    margin: 0;
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(4rem, 8vw, 8rem);
     font-weight: 400;

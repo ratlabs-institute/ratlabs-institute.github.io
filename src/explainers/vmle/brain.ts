@@ -33,6 +33,24 @@ export interface BrainOptions {
   supersample?: number;
   /** The starting turn about the vertical axis: 1.25 (default) is the left side, Math.PI the front. */
   yaw?: number;
+  /** A view shared with other brains (from linkedView), so they all turn and are dragged together. */
+  view?: ViewState;
+}
+
+export interface ViewState {
+  yaw: number;
+  pitch: number;
+  dragging: boolean;
+  lastX: number;
+  lastY: number;
+  idle: number;
+  sway: number;
+  frame: number;
+}
+
+/** One view for several brains: dragging any of them turns them all. */
+export function linkedView(yaw = 1.25): ViewState {
+  return { yaw, pitch: 0.22, dragging: false, lastX: 0, lastY: 0, idle: 0, sway: 0, frame: 0 };
 }
 
 export async function createBrainView(canvas: HTMLCanvasElement, options: BrainOptions = {}): Promise<BrainView> {
@@ -81,7 +99,7 @@ export async function createBrainView(canvas: HTMLCanvasElement, options: BrainO
 
   // The left hemisphere from the side (front to the left), slightly from above. It sways
   // gently around this view unless dragged.
-  const view = { yaw: options.yaw ?? 1.25, pitch: 0.22, dragging: false, lastX: 0, lastY: 0, idle: 0, sway: 0 };
+  const view = options.view ?? linkedView(options.yaw);
   canvas.addEventListener('pointerdown', (event) => {
     view.dragging = true;
     view.lastX = event.clientX;
@@ -108,14 +126,19 @@ export async function createBrainView(canvas: HTMLCanvasElement, options: BrainO
     callbacks.forEach((callback) => callback(time));
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
-    if (canvas.width !== Math.round(width * renderer.getPixelRatio())) {
+    const ratio = renderer.getPixelRatio();
+    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     }
     const elapsed = lastTime ? (time - lastTime) / 1000 : 0;
     lastTime = time;
-    if (!view.dragging && !reducedMotion() && time - view.idle > 2500) view.sway += elapsed * (options.spin ? 0.18 : 0.35);
+    // A shared view sways once per frame, however many brains draw it.
+    if (time !== view.frame && !view.dragging && !reducedMotion() && time - view.idle > 2500) {
+      view.sway += elapsed * (options.spin ? 0.18 : 0.35);
+    }
+    view.frame = time;
     const turn = options.spin ? view.sway : Math.sin(view.sway) * 0.45;
     brain.rotation.set(view.pitch, view.yaw + turn, 0, 'XYZ');
     renderer.render(scene, camera);

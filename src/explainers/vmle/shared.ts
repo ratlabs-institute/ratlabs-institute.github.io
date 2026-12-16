@@ -18,6 +18,9 @@ export const NETWORK_COLORS: Record<string, string> = {
 export const GROUP_COLORS = ['#3a6fb5', '#8a4fc4', '#c23b3b'];
 export const ACCENT = '#c2185b';
 export const MODE_COLOR = '#2a8c86';
+/** Rest and movie, wherever the two conditions are compared. */
+export const REST_COLOR = '#3d74b0';
+export const MOVIE_COLOR = '#d08a2e';
 
 export type Condition = 'rest' | 'movie';
 
@@ -35,13 +38,14 @@ export function reducedMotion(): boolean {
 
 /** Blue - neutral - red colour for a z-scored activity value. */
 export function activityColor(value: number, out: number[] = [0, 0, 0]): number[] {
-  const t = Math.max(-1, Math.min(1, value / 1.3));
-  const neutral = isDark() ? [0.62, 0.62, 0.55] : [0.93, 0.9, 0.8];
-  const end = t < 0 ? [0.17, 0.36, 0.72] : [0.8, 0.22, 0.16];
-  const a = Math.abs(t);
-  out[0] = neutral[0] + (end[0] - neutral[0]) * a;
-  out[1] = neutral[1] + (end[1] - neutral[1]) * a;
-  out[2] = neutral[2] + (end[2] - neutral[2]) * a;
+  // One neutral scale, from pale (less active) to ink (more active), so it never reads as a
+  // network colour. Reversed in dark mode, where the more active parts light up.
+  const a = (Math.max(-1, Math.min(1, value / 0.9)) + 1) / 2;
+  const low = isDark() ? [0.22, 0.26, 0.2] : [0.96, 0.93, 0.84];
+  const high = isDark() ? [1, 0.94, 0.68] : [0.1, 0.13, 0.09];
+  out[0] = low[0] + (high[0] - low[0]) * a;
+  out[1] = low[1] + (high[1] - low[1]) * a;
+  out[2] = low[2] + (high[2] - low[2]) * a;
   return out;
 }
 
