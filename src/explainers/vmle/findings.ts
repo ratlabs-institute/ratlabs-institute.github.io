@@ -1,7 +1,7 @@
 // Section 5: what the study found. Cohort mode counts, and which networks follow each mode.
 
-import { createBrainView } from './brain';
-import { MODE_COLOR, NETWORK_COLORS, cssVar, fitCanvas, isDark, loadJson, type Condition } from './shared';
+import { createBrainView, linkedView } from './brain';
+import { MOVIE_COLOR, NETWORK_COLORS, REST_COLOR, cssVar, fitCanvas, hexToRgb, isDark, loadJson, type Condition } from './shared';
 
 /** How many of the 708 recordings per condition reached at least each number of modes. */
 export async function createCohortChart(canvas: HTMLCanvasElement, labels: { rest: string; movie: string }) {
@@ -17,93 +17,157 @@ export async function createCohortChart(canvas: HTMLCanvasElement, labels: { res
     context.clearRect(0, 0, width, height);
     const orders = [1, 2, 3, 4, 5, 6, 7, 8];
     const bottom = height - 24;
-    const top = 26;
-    const groupWidth = (width - 10) / orders.length;
-    const barWidth = Math.min(18, groupWidth * 0.32);
+    const top = 30;
+    // A percentage axis on the left, with faint grid lines across the plot.
+    const left = 44;
+    const right = width - 6;
     context.font = '600 12px Inter, system-ui, sans-serif';
+    context.textBaseline = 'middle';
+    context.textAlign = 'right';
+    context.lineWidth = 1;
+    [0, 25, 50, 75, 100].forEach((percent) => {
+      const y = Math.round(bottom - (percent / 100) * (bottom - top)) + 0.5;
+      context.strokeStyle = cssVar('--border');
+      context.beginPath();
+      context.moveTo(left, y);
+      context.lineTo(right, y);
+      context.stroke();
+      context.fillStyle = cssVar('--muted');
+      context.fillText(`${percent}%`, left - 8, y);
+    });
+    const groupWidth = (right - left) / orders.length;
+    const barWidth = Math.min(18, groupWidth * 0.32);
     context.textAlign = 'center';
+    context.textBaseline = 'alphabetic';
     orders.forEach((order, index) => {
-      const x = 5 + groupWidth * (index + 0.5);
+      const x = left + groupWidth * (index + 0.5);
       (['rest', 'movie'] as Condition[]).forEach((condition, side) => {
         const share = atLeast(counts[condition], order) / total;
         const h = share * (bottom - top);
-        context.fillStyle = condition === 'rest' ? MODE_COLOR : '#d08a2e';
+        context.fillStyle = condition === 'rest' ? REST_COLOR : MOVIE_COLOR;
         context.fillRect(x + (side ? 2 : -barWidth - 2), bottom - h, barWidth, h);
       });
       context.fillStyle = cssVar('--muted');
       context.fillText(String(order), x, bottom + 18);
     });
-    context.textAlign = 'left';
-    context.fillStyle = MODE_COLOR;
-    context.fillText(`■ ${labels.rest}`, 6, 12);
-    context.fillStyle = '#d08a2e';
-    context.fillText(`■ ${labels.movie}`, 90, 12);
+    // The legend in the top right corner.
+    const movie = `■ ${labels.movie}`;
+    const rest = `■ ${labels.rest}`;
+    context.textAlign = 'right';
+    context.fillStyle = MOVIE_COLOR;
+    context.fillText(movie, right, 12);
+    context.fillStyle = REST_COLOR;
+    context.fillText(rest, right - context.measureText(movie).width - 16, 12);
   };
   draw();
   new ResizeObserver(draw).observe(canvas);
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
-/** The cortex coloured by how closely each network follows a mode, at rest or watching a movie. */
+/**
+ * Three cortices turning together: how closely each network follows a mode at rest, during a
+ * movie, and the difference between the two. The mode can be 1, 2 or mode 1 minus mode 2.
+ */
 export async function createCouplingBrain(root: HTMLElement, globalLabel: string, personLabel: string) {
   const [story, meta] = await Promise.all([loadJson('story.json'), loadJson('brain.json')]);
-  const view = await createBrainView(root.querySelector<HTMLCanvasElement>('[data-coupling-brain]')!);
+  const shared = linkedView();
+  const canvas = (name: string) => root.querySelector<HTMLCanvasElement>(`[data-coupling-brain="${name}"]`)!;
+  const [restView, movieView, differenceView] = await Promise.all(
+    ['rest', 'movie', 'difference'].map((name) => createBrainView(canvas(name), { view: shared, distance: 3.55 })),
+  );
   const modeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-mode]')];
-  const conditionButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-coupling-condition]')];
   const bars = root.querySelector<HTMLElement>('[data-coupling-bars]')!;
+  const scales = [...root.querySelectorAll<HTMLElement>('[data-coupling-scale]')];
   const viewButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-coupling-view]')];
   const peopleControls = root.querySelector<HTMLElement>('[data-people]')!;
   const peoplePlay = root.querySelector<HTMLButtonElement>('[data-people-play]')!;
   const peopleIndex = root.querySelector<HTMLInputElement>('[data-people-index]')!;
   const peopleLabel = root.querySelector<HTMLElement>('[data-people-label]')!;
   const people = story.people;
-  let mode = 1;
-  let condition: Condition = 'rest';
+  // '1' and '2' are the modes, '12' is mode 1 minus mode 2.
+  let mode: '1' | '2' | '12' = '1';
   // 'average' shows the cohort mean; 'people' steps through the participants one at a time.
   let display: 'average' | 'people' = 'average';
   let person = 0;
   let playing = true;
 
-  // Radius correlation: the mean over participants and its between-participant s.d.
-  const stats = (network: string): { mean: number; sd: number } => {
-    const entry =
-      mode === 1 ? story.coupling.first_order[network][condition] : story.coupling.second_order[network][condition].mode2;
-    return { mean: entry.radius_correlation, sd: entry.radius_correlation_sd };
+  // Each participant's radius correlation, averaged over their recordings; mode 1 minus mode 2
+  // is taken per participant. The cohort mean comes from the same values.
+  const series = (network: string, condition: Condition): number[] => {
+    const of = (m: number): number[] => people.radius_correlation[`mode${m}`][condition][network];
+    if (mode !== '12') return of(Number(mode));
+    const [one, two] = [of(1), of(2)];
+    return one.map((x, i) => x - two[i]);
   };
-  const personValue = (network: string): number => people.radius_correlation[`mode${mode}`][condition][network][person];
-  const value = (network: string) => (display === 'people' ? personValue(network) : stats(network).mean);
+  const mean = (network: string, condition: Condition) => {
+    const values = series(network, condition);
+    return values.reduce((a, b) => a + b, 0) / values.length;
+  };
+  const value = (network: string, condition: Condition) =>
+    display === 'people' ? series(network, condition)[person] : mean(network, condition);
 
-  // The bar scale, wide enough for every mean ± s.d.; negative values run left of zero.
+  // Colour ranges per mode, so the differences between networks show.
+  const RANGE = { '1': [0.12, 0.45], '2': [0, 0.2], '12': [0, 0.45] } as const;
+  const DIFFERENCE = { '1': 0.12, '2': 0.15, '12': 0.2 } as const;
+  const HIGH = { '1': [0.16, 0.55, 0.53], '2': [0.76, 0.23, 0.23], '12': [0.42, 0.3, 0.62] } as const;
+  const REST = hexToRgb(REST_COLOR);
+  const MOVIE = hexToRgb(MOVIE_COLOR);
+  const css = (c: readonly number[]) => `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`;
+  const mix = (a: readonly number[], b: readonly number[], t: number) => a.map((l, i) => l + (b[i] - l) * Math.max(0, Math.min(1, t)));
+
+  // The bar scale; negative values run left of zero.
   const [scaleMin, scaleMax] = [-0.5, 1];
   const at = (x: number) => ((Math.max(scaleMin, Math.min(scaleMax, x)) - scaleMin) / (scaleMax - scaleMin)) * 100;
-  const signed = (x: number) => (x <= -0.005 ? '\u2212' : '') + Math.abs(x).toFixed(2);
+  const signed = (x: number) => (x <= -0.005 ? '−' : x >= 0.005 ? '+' : '') + Math.abs(x).toFixed(2);
+  const plain = (x: number) => (x <= -0.005 ? '−' : '') + Math.abs(x).toFixed(2);
 
   const render = () => {
     const low = isDark() ? [0.36, 0.4, 0.33] : [0.93, 0.9, 0.8];
-    const high = mode === 1 ? [0.16, 0.55, 0.53] : [0.76, 0.23, 0.23];
-    // Colour range per mode, so the differences between networks show.
-    const [lo, hi] = mode === 1 ? [0.12, 0.45] : [0, 0.2];
-    const colors = meta.networks.map((network: any) => {
-      const t = Math.max(0, Math.min(1, (value(network.key) - lo) / (hi - lo)));
-      return low.map((l, i) => l + (high[i] - l) * t);
+    const wall = isDark() ? [0.25, 0.3, 0.24] : [0.85, 0.82, 0.72];
+    const [lo, hi] = RANGE[mode];
+    const span = DIFFERENCE[mode];
+    const level = (x: number) => mix(low, HIGH[mode], (x - lo) / (hi - lo));
+    const keys = meta.networks.map((network: any) => network.key);
+    restView.setNetworkColors(keys.map((key: string) => level(value(key, 'rest'))), wall);
+    movieView.setNetworkColors(keys.map((key: string) => level(value(key, 'movie'))), wall);
+    differenceView.setNetworkColors(
+      keys.map((key: string) => {
+        const d = value(key, 'rest') - value(key, 'movie');
+        return mix(low, d >= 0 ? REST : MOVIE, Math.abs(d) / span);
+      }),
+      wall,
+    );
+    // The colour scales under the brains.
+    scales.forEach((scale) => {
+      const difference = scale.dataset.couplingScale === 'difference';
+      const ends = difference ? [MOVIE, low, REST] : [low, HIGH[mode]];
+      scale.querySelector<HTMLElement>('i')!.style.background = `linear-gradient(90deg, ${ends.map(css).join(', ')})`;
+      const [a, b] = scale.querySelectorAll<HTMLElement>('b');
+      a.textContent = difference ? `−${span.toFixed(2)}` : plain(lo);
+      b.textContent = difference ? `+${span.toFixed(2)}` : plain(hi);
     });
-    view.setNetworkColors(colors, isDark() ? [0.25, 0.3, 0.24] : [0.85, 0.82, 0.72]);
+
     bars.innerHTML = '';
     [{ key: 'Global', name: globalLabel }, ...meta.networks.filter((network: any) => network.key !== 'Subcortex')]
       .forEach((network: any) => {
-        const { mean, sd } = stats(network.key);
-        const shown = value(network.key);
-        const color = mode === 1 ? MODE_COLOR : '#c23b3b';
+        const rest = value(network.key, 'rest');
+        const movie = value(network.key, 'movie');
+        const fill = (x: number, color: readonly number[], kind: string) =>
+          `<span class="coupling-fill coupling-fill--${kind}" style="left:${at(Math.min(0, x))}%;width:${at(Math.max(0, x)) - at(Math.min(0, x))}%;background:${css(color)}"></span>`;
+        // The average as a mark when stepping through participants.
+        const marks = display === 'people'
+          ? (['rest', 'movie'] as Condition[])
+              .map((condition) => `<span class="coupling-mean coupling-mean--${condition}" style="left:${at(mean(network.key, condition))}%"></span>`)
+              .join('')
+          : '';
         const row = document.createElement('div');
         row.className = 'coupling-row';
         row.innerHTML = `<span class="coupling-name${network.key === 'Global' ? ' coupling-name--global' : ''}"><i style="background:${NETWORK_COLORS[network.key] ?? 'var(--text)'}"></i>${network.name}</span>
           <span class="coupling-track">
             <span class="coupling-zero" style="left:${at(0)}%"></span>
-            <span class="coupling-fill" style="left:${at(Math.min(0, shown))}%;width:${at(Math.max(0, shown)) - at(Math.min(0, shown))}%;background:${color}"></span>
-            <span class="coupling-spread" style="left:${at(mean - sd)}%;width:${at(mean + sd) - at(mean - sd)}%"></span>
-            ${display === 'people' ? `<span class="coupling-mean" style="left:${at(mean)}%"></span>` : ''}
+            ${fill(rest, REST, 'rest')}${fill(movie, MOVIE, 'movie')}${marks}
           </span>
-          <span class="coupling-value">${display === 'people' ? `${signed(shown)} <small>avg ${signed(mean)}</small>` : `${signed(mean)} <small>± ${sd.toFixed(2)}</small>`}</span>`;
+          <span class="coupling-value"><span style="color:${css(REST)}">${plain(rest)}</span> <span style="color:${css(MOVIE)}">${plain(movie)}</span> <small>${signed(rest - movie)}</small></span>`;
         bars.append(row);
       });
   };
@@ -147,15 +211,8 @@ export async function createCouplingBrain(root: HTMLElement, globalLabel: string
 
   modeButtons.forEach((button) =>
     button.addEventListener('click', () => {
-      mode = Number(button.dataset.mode);
+      mode = button.dataset.mode as '1' | '2' | '12';
       modeButtons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-      render();
-    }),
-  );
-  conditionButtons.forEach((button) =>
-    button.addEventListener('click', () => {
-      condition = button.dataset.couplingCondition as Condition;
-      conditionButtons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
       render();
     }),
   );
