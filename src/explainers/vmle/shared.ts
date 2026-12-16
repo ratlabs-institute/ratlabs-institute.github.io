@@ -36,17 +36,29 @@ export function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Blue - neutral - red colour for a z-scored activity value. */
-export function activityColor(value: number, out: number[] = [0, 0, 0]): number[] {
-  // One neutral scale, from pale (less active) to ink (more active), so it never reads as a
-  // network colour. Reversed in dark mode, where the more active parts light up.
-  const a = (Math.max(-1, Math.min(1, value / 0.9)) + 1) / 2;
-  const low = isDark() ? [0.22, 0.26, 0.2] : [0.96, 0.93, 0.84];
-  const high = isDark() ? [1, 0.94, 0.68] : [0.1, 0.13, 0.09];
-  out[0] = low[0] + (high[0] - low[0]) * a;
-  out[1] = low[1] + (high[1] - low[1]) * a;
-  out[2] = low[2] + (high[2] - low[2]) * a;
+/** The faint end of every network's scale, where a network is barely showing. */
+export function faintColor(): number[] {
+  return isDark() ? [0.24, 0.27, 0.22] : [0.95, 0.92, 0.83];
+}
+
+/** A network's own colour at a strength from 0 (faint) to 1 (full colour). */
+export function networkShade(key: string, strength: number, out: number[] = [0, 0, 0]): number[] {
+  const low = faintColor();
+  const high = hexToRgb(NETWORK_COLORS[key] ?? '#8d8a72');
+  const a = Math.max(0, Math.min(1, strength));
+  for (let i = 0; i < 3; i++) out[i] = low[i] + (high[i] - low[i]) * a;
   return out;
+}
+
+/** A network's colour for a z-scored activity value, faint when low and full when high. */
+export function activityColor(key: string, value: number, out: number[] = [0, 0, 0]): number[] {
+  return networkShade(key, (Math.max(-1, Math.min(1, value / 0.9)) + 1) / 2, out);
+}
+
+/** A colour-bar background from faint to full, in a neutral tone that stands for any network. */
+export function intensityBar(): string {
+  const faint = `rgb(${faintColor().map((v) => Math.round(v * 255)).join(',')})`;
+  return `linear-gradient(90deg, ${faint}, ${isDark() ? '#c9cdbf' : '#55594d'})`;
 }
 
 export function hexToRgb(hex: string): number[] {

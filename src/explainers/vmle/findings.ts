@@ -1,7 +1,7 @@
 // Section 5: what the study found. Cohort mode counts, and which networks follow each mode.
 
 import { createBrainView, linkedView } from './brain';
-import { MOVIE_COLOR, NETWORK_COLORS, REST_COLOR, cssVar, fitCanvas, hexToRgb, isDark, loadJson, type Condition } from './shared';
+import { MOVIE_COLOR, NETWORK_COLORS, REST_COLOR, cssVar, fitCanvas, hexToRgb, isDark, loadJson, intensityBar, networkShade, type Condition } from './shared';
 
 /** How many of the 708 recordings per condition reached at least each number of modes. */
 export async function createCohortChart(canvas: HTMLCanvasElement, labels: { rest: string; movie: string }) {
@@ -106,14 +106,12 @@ export async function createCouplingBrain(root: HTMLElement, globalLabel: string
   const value = (network: string, condition: Condition) =>
     display === 'people' ? series(network, condition)[person] : mean(network, condition);
 
-  // Colour ranges per mode, so the differences between networks show.
-  const RANGE = { '1': [0.12, 0.45], '2': [0, 0.2], '12': [0, 0.45] } as const;
-  const DIFFERENCE = { '1': 0.12, '2': 0.15, '12': 0.2 } as const;
-  const HIGH = { '1': [0.16, 0.55, 0.53], '2': [0.76, 0.23, 0.23], '12': [0.42, 0.3, 0.62] } as const;
+  // One colour range for every mode and all three brains, so they can be compared directly.
+  // It covers the averages and nearly every single participant.
+  const [lo, hi] = [-0.5, 0.7];
   const REST = hexToRgb(REST_COLOR);
   const MOVIE = hexToRgb(MOVIE_COLOR);
   const css = (c: readonly number[]) => `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`;
-  const mix = (a: readonly number[], b: readonly number[], t: number) => a.map((l, i) => l + (b[i] - l) * Math.max(0, Math.min(1, t)));
 
   // The bar scale; negative values run left of zero.
   const [scaleMin, scaleMax] = [-0.5, 1];
@@ -122,29 +120,25 @@ export async function createCouplingBrain(root: HTMLElement, globalLabel: string
   const plain = (x: number) => (x <= -0.005 ? '−' : '') + Math.abs(x).toFixed(2);
 
   const render = () => {
-    const low = isDark() ? [0.36, 0.4, 0.33] : [0.93, 0.9, 0.8];
     const wall = isDark() ? [0.25, 0.3, 0.24] : [0.85, 0.82, 0.72];
-    const [lo, hi] = RANGE[mode];
-    const span = DIFFERENCE[mode];
-    const level = (x: number) => mix(low, HIGH[mode], (x - lo) / (hi - lo));
+    // Each network in its own colour, fuller the higher the value.
+    const level = (key: string, x: number) => networkShade(key, (x - lo) / (hi - lo));
     const keys = meta.networks.map((network: any) => network.key);
-    restView.setNetworkColors(keys.map((key: string) => level(value(key, 'rest'))), wall);
-    movieView.setNetworkColors(keys.map((key: string) => level(value(key, 'movie'))), wall);
+    restView.setNetworkColors(keys.map((key: string) => level(key, value(key, 'rest'))), wall);
+    movieView.setNetworkColors(keys.map((key: string) => level(key, value(key, 'movie'))), wall);
     differenceView.setNetworkColors(
       keys.map((key: string) => {
-        const d = value(key, 'rest') - value(key, 'movie');
-        return mix(low, d >= 0 ? REST : MOVIE, Math.abs(d) / span);
+        // Fuller where rest is higher, fainter where the movie is higher.
+        return level(key, value(key, 'rest') - value(key, 'movie'));
       }),
       wall,
     );
     // The colour scales under the brains.
     scales.forEach((scale) => {
-      const difference = scale.dataset.couplingScale === 'difference';
-      const ends = difference ? [MOVIE, low, REST] : [low, HIGH[mode]];
-      scale.querySelector<HTMLElement>('i')!.style.background = `linear-gradient(90deg, ${ends.map(css).join(', ')})`;
+      scale.querySelector<HTMLElement>('i')!.style.background = intensityBar();
       const [a, b] = scale.querySelectorAll<HTMLElement>('b');
-      a.textContent = difference ? `−${span.toFixed(2)}` : plain(lo);
-      b.textContent = difference ? `+${span.toFixed(2)}` : plain(hi);
+      a.textContent = plain(lo);
+      b.textContent = plain(hi);
     });
 
     bars.innerHTML = '';

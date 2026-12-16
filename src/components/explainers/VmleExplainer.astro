@@ -224,7 +224,7 @@ const text = no
     <div class="ex-text ex-reveal">
       <p class="ex-step"><span>01</span> {t.steps[0]}</p>
       <figure class="ex-card ex-reveal">
-        <p class="ex-group-key" data-network-labels aria-hidden="true"></p>
+        <div class="ex-legend ex-legend--bar" aria-hidden="true"><span>{t.lessActive}</span><i></i><span>{t.moreActive}</span></div>
         <div class="ex-split">
           {[['rest', t.rest], ['movie', t.movie]].map(([key, label]) => (
             <>
@@ -235,7 +235,7 @@ const text = no
             </>
           ))}
         </div>
-        <div class="ex-legend ex-legend--below" aria-hidden="true"><span>{t.lessActive}</span><i></i><span>{t.moreActive}</span></div>
+        <p class="ex-group-key ex-group-key--below" data-network-labels aria-hidden="true"></p>
       </figure>
       {no ? (
         <>
@@ -371,7 +371,7 @@ const text = no
           <p>Hvis aktiviteten går i sykluser, kommer aksene i par, som sinus og cosinus, som sammen tegner en sirkel. Hvert par danner en skive som hjernetilstanden går rundt på. Et par regnes som en <strong>mode</strong> bare hvis det henger tettere sammen enn i omstokkede data og er jevnere enn hvert områdes egen rytme kan forklare, altså at områdene samarbeider.</p>
           <p>Én innstilling, <strong>κ</strong> (kappa), bestemmer hvor raskt forbindelsene svekkes når to øyeblikk blir mindre like. Er den for streng, er for få øyeblikk sterkt forbundet til at noe vises. Løsner man på den, dukker modene opp én etter én. Antallet moder funnet på rad, regnet fra den jevneste, kalles <strong>ordenen</strong>, <i>M</i>, som vises i figuren som hevet skrift i <i>x</i><sup>(<i>M</i>)</sup>(<i>t</i>).</p>
           <p>Det von Mises Laplacian eigenmaps finner, er at hjernens aktivitet kan deles opp i adskilte <strong>sykluser</strong>, modene, som hver roterer på sin egen skive. Sammen gir de et nytt koordinatsystem for banen til hjernetilstanden. På hver skive har hjernetilstanden en tydelig posisjon, fasen sin, hvor den er i syklusen, og en <strong>radius</strong>, hvor sterkt syklusen viser seg.</p>
-          <p>Sett figuren på pause, så viser linjen nederst hjernetilstanden i akkurat det øyeblikket, en sum over modene med én radius og én fase for hver. Trykk på spill av igjen, og hver fase dreier jevnt rundt skiven sin mens modene henger sammen med hverandre. Sammen oppfører de seg som <strong>koblede oscillatorer</strong>, en velkjent type system med etablerte verktøy for å beskrive og forutsi det. Dette perspektivet gir oss dermed både en veldefinert hjernetilstand i hvert øyeblikk og en dynamikk som er regelmessig og forutsigbar.</p>
+          <p>Sett figuren på pause, så viser linjen nederst hjernetilstanden i akkurat det øyeblikket, en sum over modene med én radius og én fase for hver. Trykk på spill av igjen, og hver fase dreier jevnt rundt skiven sin mens modene henger sammen med hverandre, slik at de til sammen oppfører seg som <strong>koblede oscillatorer</strong>. Representasjonen gir oss dermed to ting på én gang, en veldefinert hjernetilstand i hvert øyeblikk og en dynamikk som er organisert. Denne organiseringen er ikke noe vi legger inn. Den gjenspeiler hvordan hjernen selv er organisert, som er nettopp det vi vil studere, og når den er lagt fram så tydelig, blir den mye lettere å undersøke.</p>
         </>
       ) : (
         <>
@@ -381,7 +381,7 @@ const text = no
           <p>If the activity moves in cycles, the axes come in pairs, like the sine and cosine that together draw a circle. Each pair forms a disc, with the brain state turning around it. A pair counts as a <strong>mode</strong> only if it pairs up more tightly than in scrambled data, and is smoother than each region’s own rhythm could explain, meaning the regions are working together.</p>
           <p>One dial, <strong>κ</strong> (kappa), sets how quickly the links fade as two moments grow less alike. Too strict, and too few moments are strongly linked for anything to show. Loosen it, and the modes appear one by one. The number of modes found in a row, starting from the smoothest, is the <strong>order</strong>, <i>M</i>, shown in the figure as the superscript in <i>x</i><sup>(<i>M</i>)</sup>(<i>t</i>).</p>
           <p>What von Mises Laplacian eigenmaps finds is that the brain’s activity can be broken down into distinct <strong>cycles</strong>, the modes, each turning on its own disc. Together they give a new coordinate system for the brain state trajectory. On each disc, the brain state has a clear position, its phase, where it is in the cycle, and a <strong>radius</strong>, how strongly the cycle shows.</p>
-          <p>Pause the figure, and the line at the bottom shows the brain state at that moment, a sum over the modes with one radius and one phase for each. Press play again, and each phase turns steadily round its disc while the modes stay linked to one another. Together they behave as <strong>coupled oscillators</strong>, a well-known kind of system with established tools to describe and predict it. This view therefore gives us both a well-defined brain state at every moment and dynamics that are regular and predictable.</p>
+          <p>Pause the figure, and the line at the bottom shows the brain state at that moment, a sum over the modes with one radius and one phase for each. Press play again, and each phase turns steadily round its disc while the modes stay linked to one another, together behaving as <strong>coupled oscillators</strong>. The representation therefore gives us two things at once, a well-defined brain state at every moment and dynamics that are organised. That organisation is not something we put in. It reflects how the brain itself is organised, which is exactly what we want to study, and laid out this clearly, it becomes much easier to probe.</p>
         </>
       )}
     </div>
@@ -433,8 +433,7 @@ const text = no
               <canvas class="ex-brain ex-brain--trio" data-coupling-brain={key} aria-label={`${t.couplingBrain}, ${label}`}></canvas>
             </div>
           ))}
-          <p class="ex-scale ex-scale--wide" data-coupling-scale="level"><span>{t.couplingScale}</span><b></b><i></i><b></b></p>
-          <p class="ex-scale" data-coupling-scale="difference"><span>{t.restMinusMovie}</span><b></b><i></i><b></b></p>
+          <p class="ex-scale ex-scale--wide" data-coupling-scale><span>{t.couplingScale}</span><b></b><i></i><b></b></p>
         </div>
         <div class="ex-coupling-bars" data-coupling-bars></div>
         <figcaption>{t.couplingCaption}</figcaption>
@@ -470,12 +469,12 @@ const text = no
     {no ? (
       <>
         <h2>En ny måte å se hjernen på</h2>
-        <p>Hjernens organisering er vanskelig å se i aktiviteten. I denne studien har vi derfor utviklet von Mises Laplacian eigenmaps, et rammeverk som lar aktiviteten selv vise hvordan den er organisert, i stedet for at vi leter etter det. Det den viser, er noen få sykluser som går gjennom hele hjernen. Tilstanden hjernen din er i akkurat nå, blir da hvor den er i hver av dem, og hvor sterkt hver av dem viser seg. Og fordi de første syklusene går jevnt og forutsigbart, som koblede oscillatorer, kan dette perspektivet også bidra til å bygge bro mellom analyse og modellering av hjernen, et av de store uløste problemene i nevrovitenskapen.</p>
+        <p>Hjernens organisering er vanskelig å se i aktiviteten. I denne studien har vi derfor utviklet von Mises Laplacian eigenmaps, et rammeverk som lar aktiviteten selv vise hvordan den er organisert, i stedet for at vi leter etter det. Det den viser, er noen få sykluser som går gjennom hele hjernen og dreier sammen som koblede oscillatorer. Tilstanden hjernen din er i akkurat nå, blir da hvor den er i hver av dem, og hvor sterkt hver av dem viser seg, og måten denne tilstanden beveger seg på, gjenspeiler hvordan hjernen er organisert. Og fordi koblede oscillatorer er en velkjent type system, kan dette perspektivet også bidra til å bygge bro mellom analyse og modellering av hjernen, et av de store uløste problemene i nevrovitenskapen.</p>
       </>
     ) : (
       <>
         <h2>A new way of looking at the brain</h2>
-        <p>The brain’s organisation is hard to see in its activity. In this study we therefore built von Mises Laplacian eigenmaps, a framework that lets the activity show how it is organised, rather than us searching for it. What it shows is a few cycles running through the whole brain. The state your brain is in at any moment then becomes where it is on each of them, and how strongly each one shows. And because the leading cycles turn smoothly and predictably, as coupled oscillators, this view could also help bridge the gap between analysing the brain and modelling it, one of the standing problems in neuroscience.</p>
+        <p>The brain’s organisation is hard to see in its activity. In this study we therefore built von Mises Laplacian eigenmaps, a framework that lets the activity show how it is organised, rather than us searching for it. What it shows is a few cycles running through the whole brain, turning together as coupled oscillators. The state your brain is in at any moment then becomes where it is on each of them, and how strongly each one shows, and the way that state moves reflects how the brain is organised. And because coupled oscillators are a well-understood kind of system, this view could also help bridge the gap between analysing the brain and modelling it, one of the standing problems in neuroscience.</p>
       </>
     )}
   </section>
@@ -1066,11 +1065,16 @@ const text = no
     margin-bottom: 0.4rem;
   }
 
-  .explainer .ex-legend--below {
+  /* Figure 1: the activity bar on top, the network key underneath. */
+  .explainer .ex-legend--bar {
+    margin: 0 0 0.9rem;
+  }
+
+  .explainer .ex-group-key--below {
     margin: 0.9rem 0 0;
   }
 
-  .explainer .ex-legend--below i {
+  .explainer .ex-legend--bar i {
     width: min(18rem, 45%);
   }
 
@@ -1139,8 +1143,10 @@ const text = no
     font-variant-numeric: tabular-nums;
   }
 
-  .ex-scale--wide {
-    grid-column: span 2;
+  /* One colour bar under all three brains, which share its range. */
+  .explainer .ex-scale--wide {
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 18rem) auto;
   }
 
   .ex-scale span {

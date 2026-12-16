@@ -8,6 +8,7 @@ import {
   hexToRgb,
   activityColor,
   animateWhileVisible,
+  intensityBar,
   cssVar,
   fitCanvas,
   isDark,
@@ -121,7 +122,7 @@ export async function initVmleExplainer() {
       view.onFrame((now) => {
         timeline.tick(now);
         const activity: number[][] = story.runs[condition].network_activity;
-        story.networks.forEach((_: any, index: number) => activityColor(sample(activity[index], timeline.time), colors[index]));
+        story.networks.forEach((network: any, index: number) => activityColor(network.key, sample(activity[index], timeline.time), colors[index]));
         view.setNetworkColors(colors, isDark() ? [0.3, 0.33, 0.28] : [0.86, 0.83, 0.73]);
       });
     });
@@ -138,6 +139,13 @@ export async function initVmleExplainer() {
     item.textContent = network.name;
     networkKey?.append(item);
   });
+  // The colour bar under the brains, from faint to full colour.
+  const activityBar = root.querySelector<HTMLElement>('.ex-legend--bar i');
+  if (activityBar) {
+    const paintBar = () => (activityBar.style.background = intensityBar());
+    paintBar();
+    new MutationObserver(paintBar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
 
   const stateSpace = root.querySelector<HTMLElement>('[data-state-space]');
   if (stateSpace) createStateSpace(stateSpace, story, text.groups);
