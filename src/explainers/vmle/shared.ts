@@ -106,9 +106,11 @@ export function animateWhileVisible(element: Element, draw: (time: number) => vo
   }, { rootMargin: '100px' }).observe(element);
 }
 
-/** Size a canvas to its CSS box at device resolution; returns the CSS size. */
-export function fitCanvas(canvas: HTMLCanvasElement): { width: number; height: number; ratio: number } {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+/** Size a canvas to its CSS box at device resolution (at most twice the CSS size, unless given); returns the CSS size. */
+export function fitCanvas(
+  canvas: HTMLCanvasElement,
+  ratio = Math.min(window.devicePixelRatio || 1, 2),
+): { width: number; height: number; ratio: number } {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {

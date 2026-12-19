@@ -10,8 +10,8 @@ import {
   MeshStandardMaterial,
   PerspectiveCamera,
   Scene,
-  WebGLRenderer,
 } from 'three';
+import { renderView } from './renderer';
 import { activityColor, animateWhileVisible, isDark, loadBinary, loadJson, reducedMotion, sample, type Condition } from './shared';
 
 export interface BrainView {
@@ -71,16 +71,43 @@ export async function createActivityBrain(
   });
 }
 
-export async function createBrainView(canvas: HTMLCanvasElement, options: BrainOptions = {}): Promise<BrainView> {
-  const [meta, buffer] = await Promise.all([loadJson('brain.json'), loadBinary('brain_mesh.bin')]);
+interface Hemisphere {
+  shape: BufferGeometry;
+  positions: Float32Array;
+  networks: Int8Array;
+}
 
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * (options.supersample ?? 1), options.supersample ? 3 : 2));
+let mesh: Promise<Hemisphere[]> | undefined;
+
+/** The cortex's two hemispheres, built once: every brain on the page shares their shape. */
+function loadMesh(): Promise<Hemisphere[]> {
+  mesh ??= Promise.all([loadJson('brain.json'), loadBinary('brain_mesh.bin')]).then(([meta, buffer]) =>
+    meta.hemispheres.map((hemisphere: any) => {
+      const raw = new Int16Array(buffer, hemisphere.position_offset, hemisphere.vertices * 3);
+      const positions = new Float32Array(hemisphere.vertices * 3);
+      for (let v = 0; v < hemisphere.vertices; v++) {
+        // fsLR: x left-right, y back-front, z down-up. three.js: y up.
+        positions[v * 3] = raw[v * 3] * meta.position_scale;
+        positions[v * 3 + 1] = raw[v * 3 + 2] * meta.position_scale;
+        positions[v * 3 + 2] = -raw[v * 3 + 1] * meta.position_scale;
+      }
+      const faces = new Uint16Array(buffer, hemisphere.face_offset, hemisphere.faces * 3);
+      const shape = new BufferGeometry();
+      shape.setAttribute('position', new BufferAttribute(positions, 3));
+      shape.setIndex(new BufferAttribute(new Uint16Array(faces), 1));
+      shape.computeVertexNormals();
+      return { shape, positions, networks: new Int8Array(buffer, hemisphere.network_offset, hemisphere.vertices) };
+    }),
+  );
+  return mesh;
+}
+
+export async function createBrainView(canvas: HTMLCanvasElement, options: BrainOptions = {}): Promise<BrainView> {
+  const pixelRatio = Math.min((window.devicePixelRatio || 1) * (options.supersample ?? 1), options.supersample ? 3 : 2);
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 20);
   // From 4.1, the whole brain stays in view however it is turned.
   const distance = options.distance ?? 4.1;
-  camera.position.z = distance;
 
   scene.add(new AmbientLight(0xffffff, 0.95));
   const key = new DirectionalLight(0xffffff, 1.9);
@@ -93,29 +120,18 @@ export async function createBrainView(canvas: HTMLCanvasElement, options: BrainO
   const brain = new Group();
   scene.add(brain);
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0 });
-  const hemispheres: { positions: Float32Array; networks: Int8Array; colors: Float32Array; attribute: BufferAttribute }[] = [];
-
-  for (const hemisphere of meta.hemispheres) {
-    const raw = new Int16Array(buffer, hemisphere.position_offset, hemisphere.vertices * 3);
-    const positions = new Float32Array(hemisphere.vertices * 3);
-    for (let v = 0; v < hemisphere.vertices; v++) {
-      // fsLR: x left-right, y back-front, z down-up. three.js: y up.
-      positions[v * 3] = raw[v * 3] * meta.position_scale;
-      positions[v * 3 + 1] = raw[v * 3 + 2] * meta.position_scale;
-      positions[v * 3 + 2] = -raw[v * 3 + 1] * meta.position_scale;
-    }
-    const faces = new Uint16Array(buffer, hemisphere.face_offset, hemisphere.faces * 3);
-    const networks = new Int8Array(buffer, hemisphere.network_offset, hemisphere.vertices);
-    const colors = new Float32Array(hemisphere.vertices * 3).fill(0.8);
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(positions, 3));
-    geometry.setIndex(new BufferAttribute(new Uint16Array(faces), 1));
+  // The shape is shared; the colours are this brain's own.
+  const hemispheres = (await loadMesh()).map(({ shape, positions, networks }) => {
+    const colors = new Float32Array(networks.length * 3).fill(0.8);
     const attribute = new BufferAttribute(colors, 3);
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', shape.getAttribute('position'));
+    geometry.setAttribute('normal', shape.getAttribute('normal'));
+    geometry.setIndex(shape.getIndex());
     geometry.setAttribute('color', attribute);
-    geometry.computeVertexNormals();
     brain.add(new Mesh(geometry, material));
-    hemispheres.push({ positions, networks, colors, attribute });
-  }
+    return { positions, networks, colors, attribute };
+  });
 
   // The left hemisphere from the side (front to the left), slightly from above. It sways
   // gently around this view unless dragged.
@@ -144,16 +160,6 @@ export async function createBrainView(canvas: HTMLCanvasElement, options: BrainO
   let lastTime = 0;
   animateWhileVisible(canvas, (time) => {
     callbacks.forEach((callback) => callback(time));
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    const ratio = renderer.getPixelRatio();
-    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
-      renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      // In a canvas taller than wide, step back so the brain still fits across it.
-      camera.position.z = distance / Math.min(1, camera.aspect);
-      camera.updateProjectionMatrix();
-    }
     const elapsed = lastTime ? (time - lastTime) / 1000 : 0;
     lastTime = time;
     // A shared view sways once per frame, however many brains draw it.
@@ -163,7 +169,9 @@ export async function createBrainView(canvas: HTMLCanvasElement, options: BrainO
     view.frame = time;
     const turn = options.spin ? view.sway : Math.sin(view.sway) * 0.45;
     brain.rotation.set(view.pitch, view.yaw + turn, 0, 'XYZ');
-    renderer.render(scene, camera);
+    // In a canvas taller than wide, step back so the brain still fits across it.
+    camera.position.z = distance / Math.min(1, canvas.clientWidth / canvas.clientHeight || 1);
+    renderView(canvas, scene, camera, pixelRatio);
   });
 
   return {
