@@ -1,7 +1,8 @@
-// Section 3: the bandwidth (kappa) explorer. Slide kappa; watch the affinity between
+// Section 3: the bandwidth (kappa) explorer. Turn kappa; watch the affinity between
 // moments widen and the brain's modes click into clean rotations, one by one, at rest and
-// during the movie side by side.
+// during the movie side by side, each under the brain at the same moment.
 
+import { createActivityBrain, linkedView } from './brain';
 import {
   ACCENT,
   MODE_COLOR,
@@ -27,9 +28,9 @@ interface Text {
 }
 
 export async function createKappaExplorer(root: HTMLElement, text: Text): Promise<void> {
-  const data = await loadJson('kappa_explorer.json');
+  const [data, story] = await Promise.all([loadJson('kappa_explorer.json'), loadJson('story.json')]);
   const slider = root.querySelector<HTMLInputElement>('[data-kappa]')!;
-  const kappaLabel = root.querySelector<HTMLElement>('[data-kappa-value]')!;
+  const kappaLabel = root.querySelector<SVGTextElement>('[data-kappa-value]')!;
 
   const trajectories: Record<string, { values: Int16Array; meta: any }> = {};
   await Promise.all(
@@ -49,16 +50,36 @@ export async function createKappaExplorer(root: HTMLElement, text: Text): Promis
   const state = { index: Number(slider.value), time: 0, playing: !reducedMotion() };
 
   // Pause, so the numbers can be read.
-  const play = root.querySelector<HTMLButtonElement>('[data-kappa-play]');
+  const play = root.querySelector<HTMLButtonElement>('[data-kappa-play]')!;
   const showPlaying = () => {
-    if (!play) return;
     play.dataset.playing = String(state.playing);
+    play.setAttribute('aria-label', (state.playing ? play.dataset.labelPause : play.dataset.labelPlay) ?? '');
   };
-  play?.addEventListener('click', () => {
+  play.addEventListener('click', () => {
     state.playing = !state.playing;
     showPlaying();
   });
   showPlaying();
+
+  // The time slider: the moment of the recording that both columns show.
+  const { timepoints, seconds_per_timepoint: seconds } = data.runs.rest.trajectories;
+  const moment = root.querySelector<HTMLInputElement>('[data-kappa-moment]')!;
+  const clockTime = (second: number) => `${Math.floor(second / 60)}:${String(Math.floor(second % 60)).padStart(2, '0')}`;
+  moment.max = String(timepoints - 1);
+  root.querySelector<HTMLElement>('[data-kappa-length]')!.textContent = clockTime(timepoints * seconds);
+  let scrubbing = false; // held by the reader, so the recording waits
+  moment.addEventListener('pointerdown', () => (scrubbing = true));
+  for (const end of ['pointerup', 'pointercancel']) window.addEventListener(end, () => (scrubbing = false));
+  moment.addEventListener('input', () => (state.time = Number(moment.value)));
+  let shownMoment = -1;
+  const showTime = () => {
+    const now = Math.floor(state.time % timepoints);
+    if (now === shownMoment) return;
+    shownMoment = now;
+    if (!scrubbing) moment.value = String(now);
+    moment.setAttribute('aria-valuetext', clockTime(now * seconds));
+  };
+  const brainView = linkedView();
   const sweepIndex = (kappa: number) => Math.round(kappa * 100) - 1;
 
   const panels = [...root.querySelectorAll<HTMLElement>('[data-kappa-panel]')].map((panel) =>
@@ -76,11 +97,52 @@ export async function createKappaExplorer(root: HTMLElement, text: Text): Promis
   slider.addEventListener('input', update);
   update();
 
+  // The dial shows the same kappa as the slider, and turns when dragged round its centre.
+  const dial = root.querySelector<SVGSVGElement>('[data-kappa-dial]')!;
+  const dialLevel = dial.querySelector<SVGPathElement>('[data-kappa-dial-level]')!;
+  const dialMark = dial.querySelector<SVGCircleElement>('[data-kappa-dial-mark]')!;
+  const arc = 270; // degrees from the strictest kappa to the loosest
+  const steps = kappas.length - 1;
+  let shown = (state.index / steps - 0.5) * arc;
+  let held: number | null = null; // the pointer's angle while it holds the dial
+  const pointerAngle = (event: PointerEvent) => {
+    const box = dial.getBoundingClientRect();
+    return (Math.atan2(event.clientX - box.left - box.width / 2, box.top + box.height / 2 - event.clientY) * 180) / Math.PI;
+  };
+  dial.addEventListener('pointerdown', (event) => {
+    dial.setPointerCapture(event.pointerId);
+    held = pointerAngle(event);
+  });
+  dial.addEventListener('pointermove', (event) => {
+    if (held === null) return;
+    const angle = pointerAngle(event);
+    const turned = angle - held;
+    held = angle;
+    shown = Math.max(-arc / 2, Math.min(arc / 2, shown + turned - 360 * Math.round(turned / 360)));
+    const index = Math.round((shown / arc + 0.5) * steps);
+    if (index === state.index) return;
+    slider.value = String(index);
+    update();
+  });
+  const release = () => (held = null);
+  dial.addEventListener('pointerup', release);
+  dial.addEventListener('pointercancel', release);
+  const drawDial = (elapsed: number) => {
+    // Glide to the slider's kappa, unless the dial is being held.
+    const target = (state.index / steps - 0.5) * arc;
+    if (held === null) shown += (target - shown) * (reducedMotion() ? 1 : 1 - Math.exp(-elapsed * 12));
+    dialMark.setAttribute('transform', `rotate(${shown.toFixed(2)} 50 50)`);
+    dialLevel.style.strokeDasharray = `${((shown / arc + 0.5) * 100).toFixed(2)} 100`;
+  };
+  drawDial(0);
+
   let last = 0;
   animateWhileVisible(root, (now) => {
     const elapsed = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
-    if (state.playing) state.time += elapsed * 4;
+    if (state.playing && !scrubbing) state.time += elapsed * 4;
+    showTime();
+    drawDial(elapsed);
     panels.forEach((panel) => panel.draw());
   });
 
@@ -92,6 +154,9 @@ export async function createKappaExplorer(root: HTMLElement, text: Text): Promis
     const stripCanvas = panel.querySelector<HTMLCanvasElement>('[data-strip]')!;
     const stack = panel.querySelector<HTMLCanvasElement>('[data-stack]')!;
     const sweep: number[] = data.runs[condition].sweep.order;
+    createActivityBrain(panel.querySelector<HTMLCanvasElement>('[data-kappa-brain]')!, story, condition, () => (state.time % timepoints) * seconds, {
+      view: brainView,
+    });
 
     // The brain state written out: one [r, φ] term per mode, shown once the mode is found.
     // The terms are summed, so each after the first starts with its plus sign.

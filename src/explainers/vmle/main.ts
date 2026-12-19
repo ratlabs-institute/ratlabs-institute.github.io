@@ -1,12 +1,11 @@
 // The vMLE explainer: wires every section of the page to its data.
 
-import { createBrainView, linkedView } from './brain';
+import { createActivityBrain, createBrainView, linkedView } from './brain';
 import { createCohortChart, createCouplingBrain } from './findings';
 import { createKappaExplorer } from './kappa';
 import {
   NETWORK_COLORS,
   hexToRgb,
-  activityColor,
   animateWhileVisible,
   intensityBar,
   cssVar,
@@ -115,18 +114,13 @@ export async function initVmleExplainer() {
   // Rest and movie side by side, turning together, each showing the same moment of its own recording.
   const listenCanvases = [...root.querySelectorAll<HTMLCanvasElement>('[data-listen-brain]')];
   const listenView = linkedView();
-  listenCanvases.forEach((canvas) => {
-    const condition = canvas.dataset.listenBrain as Condition;
-    createBrainView(canvas, { view: listenView }).then((view) => {
-      const colors = story.networks.map(() => [0, 0, 0]);
-      view.onFrame((now) => {
-        timeline.tick(now);
-        const activity: number[][] = story.runs[condition].network_activity;
-        story.networks.forEach((network: any, index: number) => activityColor(network.key, sample(activity[index], timeline.time), colors[index]));
-        view.setNetworkColors(colors, isDark() ? [0.3, 0.33, 0.28] : [0.86, 0.83, 0.73]);
-      });
-    });
-  });
+  const listenTime = (now: number) => {
+    timeline.tick(now);
+    return timeline.time;
+  };
+  listenCanvases.forEach((canvas) =>
+    createActivityBrain(canvas, story, canvas.dataset.listenBrain as Condition, listenTime, { view: listenView }),
+  );
 
   root.querySelectorAll<HTMLCanvasElement>('[data-network-traces]').forEach((canvas) =>
     createNetworkTraces(canvas, story, canvas.dataset.networkTraces as Condition),

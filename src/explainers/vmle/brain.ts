@@ -12,7 +12,7 @@ import {
   Scene,
   WebGLRenderer,
 } from 'three';
-import { animateWhileVisible, loadBinary, loadJson, reducedMotion } from './shared';
+import { activityColor, animateWhileVisible, isDark, loadBinary, loadJson, reducedMotion, sample, type Condition } from './shared';
 
 export interface BrainView {
   /** Set the colour of every network (index into brain.json's networks) and the medial wall. */
@@ -53,6 +53,24 @@ export function linkedView(yaw = 1.25): ViewState {
   return { yaw, pitch: 0.22, dragging: false, lastX: 0, lastY: 0, idle: 0, sway: 0, frame: 0 };
 }
 
+/** A brain whose networks are coloured by their activity in one recording, at the second `time` returns. */
+export async function createActivityBrain(
+  canvas: HTMLCanvasElement,
+  story: any,
+  condition: Condition,
+  time: (now: number) => number,
+  options: BrainOptions = {},
+): Promise<void> {
+  const view = await createBrainView(canvas, options);
+  const activity: number[][] = story.runs[condition].network_activity;
+  const colors = story.networks.map(() => [0, 0, 0]);
+  view.onFrame((now) => {
+    const second = time(now);
+    story.networks.forEach((network: any, index: number) => activityColor(network.key, sample(activity[index], second), colors[index]));
+    view.setNetworkColors(colors, isDark() ? [0.3, 0.33, 0.28] : [0.86, 0.83, 0.73]);
+  });
+}
+
 export async function createBrainView(canvas: HTMLCanvasElement, options: BrainOptions = {}): Promise<BrainView> {
   const [meta, buffer] = await Promise.all([loadJson('brain.json'), loadBinary('brain_mesh.bin')]);
 
@@ -60,7 +78,9 @@ export async function createBrainView(canvas: HTMLCanvasElement, options: BrainO
   renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * (options.supersample ?? 1), options.supersample ? 3 : 2));
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 20);
-  camera.position.set(0, 0, options.distance ?? 4.1);
+  // From 4.1, the whole brain stays in view however it is turned.
+  const distance = options.distance ?? 4.1;
+  camera.position.z = distance;
 
   scene.add(new AmbientLight(0xffffff, 0.95));
   const key = new DirectionalLight(0xffffff, 1.9);
@@ -130,6 +150,8 @@ export async function createBrainView(canvas: HTMLCanvasElement, options: BrainO
     if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
+      // In a canvas taller than wide, step back so the brain still fits across it.
+      camera.position.z = distance / Math.min(1, camera.aspect);
       camera.updateProjectionMatrix();
     }
     const elapsed = lastTime ? (time - lastTime) / 1000 : 0;
