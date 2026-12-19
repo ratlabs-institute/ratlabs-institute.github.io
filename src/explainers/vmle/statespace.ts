@@ -22,9 +22,9 @@ import {
   Scene,
   SphereGeometry,
   Vector3,
-  WebGLRenderer,
 } from 'three';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
+import { renderView } from './renderer';
 import {
   ACCENT,
   GROUP_COLORS,
@@ -108,8 +108,6 @@ export function createStateSpace(root: HTMLElement, story: any, labels: string[]
     const run = story.runs[condition];
     const axes: number[][] = run.axes;
 
-    const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const scene = new Scene();
     const camera = new PerspectiveCamera(32, 1, 0.1, 100);
     camera.position.set(0, 0, 22.5);
@@ -252,19 +250,13 @@ export function createStateSpace(root: HTMLElement, story: any, labels: string[]
       tail.instanceMatrix.needsUpdate = true;
       boxMaterial.color = new Color(cssVar('--text'));
 
+      drawTraces(traces, axes);
+      if (!renderView(canvas, scene, camera)) return;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      const ratio = renderer.getPixelRatio();
-      if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
-        renderer.setSize(width, height, false);
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-      }
-      renderer.render(scene, camera);
       // Each label just past the end of its axis, clear of the box edges.
       axisEnds.forEach((end, index) => place(axisLabels[index], labelAt.copy(end).sub(origin).multiplyScalar(1.12).add(origin), width, height));
       place(pointLabel, position, width, height, 22, -16);
-      drawTraces(traces, axes);
     };
   }
 
