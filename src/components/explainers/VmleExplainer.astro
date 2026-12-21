@@ -57,7 +57,7 @@ const labels = {
     participant: 'Participant',
     whichParticipant: 'Which participant',
     couplingBrain: 'The brain coloured by how closely each network is coupled to the mode',
-    couplingCaption: 'How closely each network is coupled to the mode at rest, during the movie, and the difference between the two. The bars show the same numbers, and for modes 1 and 2 zero means no link. Mode 1 − 2 shows how much more closely each network is coupled to mode 1 than to mode 2. Choose Participant to look at the 177 participants one at a time, each shown as the average of their recordings in each situation.',
+    couplingCaption: 'How closely each network is coupled to the mode at rest, during the movie, and the difference between the two. For modes 1 and 2, teal means that a network gets more in step when the mode is strong, pink that it gets less in step, and no colour that there is no link. In the difference, blue means more closely coupled at rest and orange during the movie. Each network is outlined in its own colour, and pointing at one in the list shows where it is. The bars show the same numbers. Mode 1 − 2 shows how much more closely each network is coupled to mode 1 than to mode 2. Choose Participant to look at the 177 participants one at a time, each shown as the average of their recordings in each situation.',
     modeDifference: 'Mode 1 − 2',
     restMinusMovie: 'Rest − movie',
     couplingScale: 'Coupling',
@@ -101,7 +101,7 @@ const labels = {
     participant: 'Deltaker',
     whichParticipant: 'Hvilken deltaker',
     couplingBrain: 'Hjernen farget etter hvor tett hvert nettverk er koblet til moden',
-    couplingCaption: 'Hvor tett hvert nettverk er koblet til moden i hvile, under film og forskjellen mellom dem. Stolpene viser de samme tallene, og for mode 1 og 2 betyr null ingen sammenheng. Mode 1 − 2 viser hvor mye tettere hvert nettverk er koblet til mode 1 enn til mode 2. Velg Deltaker for å se på de 177 deltakerne én om gangen, hver vist som snittet av målingene i hver situasjon.',
+    couplingCaption: 'Hvor tett hvert nettverk er koblet til moden i hvile, under film og forskjellen mellom dem. For mode 1 og 2 betyr blågrønt at et nettverk kommer mer i takt når moden er sterk, rosa at det kommer mindre i takt, og ingen farge at det ikke er noen sammenheng. I forskjellen betyr blått tettere koblet i hvile og oransje under film. Hvert nettverk har en kant i sin egen farge, og når du peker på et i listen, vises det hvor det ligger. Stolpene viser de samme tallene. Mode 1 − 2 viser hvor mye tettere hvert nettverk er koblet til mode 1 enn til mode 2. Velg Deltaker for å se på de 177 deltakerne én om gangen, hver vist som snittet av målingene i hver situasjon.',
     modeDifference: 'Mode 1 − 2',
     restMinusMovie: 'Hvile − film',
     couplingScale: 'Kobling',
@@ -434,7 +434,8 @@ const text = no
               <canvas class="ex-brain ex-brain--trio" data-coupling-brain={key} aria-label={`${t.couplingBrain}, ${label}`}></canvas>
             </div>
           ))}
-          <p class="ex-scale ex-scale--wide" data-coupling-scale><span>{t.couplingScale}</span><b></b><i></i><b></b></p>
+          <p class="ex-scale ex-scale--wide" data-coupling-scale="value"><span>{t.couplingScale}</span><b></b><i></i><b></b><em>0</em></p>
+          <p class="ex-scale" data-coupling-scale="difference"><span>{t.restMinusMovie}</span><b></b><i></i><b></b><em>0</em></p>
         </div>
         <div class="ex-coupling-bars" data-coupling-bars></div>
         <figcaption>{t.couplingCaption}</figcaption>
@@ -1121,10 +1122,16 @@ const text = no
     font-variant-numeric: tabular-nums;
   }
 
-  /* One colour bar under all three brains, which share its range. */
+  /* One colour bar under the rest and movie brains, which share its range. */
   .explainer .ex-scale--wide {
-    grid-column: 1 / -1;
+    grid-column: 1 / 3;
     grid-template-columns: auto minmax(0, 18rem) auto;
+  }
+
+  .ex-scale em {
+    grid-column: 2;
+    font-style: normal;
+    text-align: center;
   }
 
   .ex-scale span {
@@ -1605,24 +1612,38 @@ const text = no
     height: 1.1rem;
   }
 
-  /* The scale's baseline, a zero mark, and the rest and movie means as two bars. */
+  /* Grid lines at the axis ticks, a zero line, and the rest and movie means as two bars. */
   .ex-coupling-bars :global(.coupling-track)::before {
     content: '';
     position: absolute;
-    inset: 50% 0 auto;
-    height: 0.75rem;
-    transform: translateY(-50%);
-    border-radius: 999px;
-    background: var(--border);
+    inset: -0.2rem 0;
+    border-right: 1px solid var(--border);
+    background: repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 33.333%);
   }
 
   .ex-coupling-bars :global(.coupling-zero) {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
+    top: -0.2rem;
+    bottom: -0.2rem;
+    width: 2px;
+    margin-left: -1px;
     background: var(--muted);
-    opacity: 0.6;
+  }
+
+  .ex-coupling-bars :global(.coupling-axis) {
+    color: var(--muted);
+    font-size: 0.78em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ex-coupling-bars :global(.coupling-axis .coupling-track)::before {
+    content: none;
+  }
+
+  .ex-coupling-bars :global(.coupling-tick) {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
   }
 
   .ex-coupling-bars :global(.coupling-fill) {

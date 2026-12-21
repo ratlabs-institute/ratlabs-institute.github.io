@@ -1,7 +1,7 @@
 // Section 5: what the study found. Cohort mode counts, and which networks follow each mode.
 
 import { createBrainView, linkedView } from './brain';
-import { MOVIE_COLOR, NETWORK_COLORS, REST_COLOR, cssVar, fitCanvas, hexToRgb, isDark, loadJson, intensityBar, networkShade, type Condition } from './shared';
+import { ACCENT, MODE_COLOR, MOVIE_COLOR, NETWORK_COLORS, REST_COLOR, cssVar, faintColor, fitCanvas, hexToRgb, isDark, loadJson, type Condition } from './shared';
 
 /** How many of the 708 recordings per condition reached at least each number of modes. */
 export async function createCohortChart(canvas: HTMLCanvasElement, labels: { rest: string; movie: string }) {
@@ -90,6 +90,8 @@ export async function createCouplingBrain(root: HTMLElement, globalLabel: string
   let display: 'average' | 'people' = 'average';
   let person = 0;
   let playing = true;
+  // The network whose row is pointed at; the brains then show where it is.
+  let focus: string | null = null;
 
   // Each participant's radius correlation, averaged over their recordings; mode 1 minus mode 2
   // is taken per participant. The cohort mean comes from the same values.
@@ -106,9 +108,11 @@ export async function createCouplingBrain(root: HTMLElement, globalLabel: string
   const value = (network: string, condition: Condition) =>
     display === 'people' ? series(network, condition)[person] : mean(network, condition);
 
-  // One colour range for every mode and all three brains, so they can be compared directly.
-  // It covers the averages and nearly every single participant.
-  const [lo, hi] = [-0.5, 0.7];
+  // One colour range for every mode, so they can be compared directly, and a narrower one for
+  // the difference. Both are centred on zero, where the colour fades away.
+  const [range, differenceRange] = [0.5, 0.2];
+  const ABOVE = hexToRgb(MODE_COLOR);
+  const BELOW = hexToRgb(ACCENT);
   const REST = hexToRgb(REST_COLOR);
   const MOVIE = hexToRgb(MOVIE_COLOR);
   const css = (c: readonly number[]) => `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`;
@@ -121,24 +125,35 @@ export async function createCouplingBrain(root: HTMLElement, globalLabel: string
 
   const render = () => {
     const wall = isDark() ? [0.25, 0.3, 0.24] : [0.85, 0.82, 0.72];
-    // Each network in its own colour, fuller the higher the value.
-    const level = (key: string, x: number) => networkShade(key, (x - lo) / (hi - lo));
-    const keys = meta.networks.map((network: any) => network.key);
-    restView.setNetworkColors(keys.map((key: string) => level(key, value(key, 'rest'))), wall);
-    movieView.setNetworkColors(keys.map((key: string) => level(key, value(key, 'movie'))), wall);
+    const faint = faintColor();
+    const fade = (to: readonly number[], strength: number) =>
+      faint.map((v, i) => v + (to[i] - v) * Math.max(0, Math.min(1, strength)));
+    // One colour above zero and another below, fuller the further from zero, where it fades away.
+    const level = (x: number, above: readonly number[], below: readonly number[], end: number) =>
+      fade(x >= 0 ? above : below, Math.abs(x) / end);
+    // With a row pointed at, only that network shows, in its own colour.
+    const paint = (color: (key: string) => number[]) =>
+      meta.networks.map(({ key }: any) => (!focus ? color(key) : key === focus ? hexToRgb(NETWORK_COLORS[key]) : faint));
+    // Each network is outlined in its own colour.
+    const outlines = meta.networks.map(({ key }: any) => (focus && key !== focus ? faint : hexToRgb(NETWORK_COLORS[key])));
+    restView.setNetworkColors(paint((key) => level(value(key, 'rest'), ABOVE, BELOW, range)), wall, outlines);
+    movieView.setNetworkColors(paint((key) => level(value(key, 'movie'), ABOVE, BELOW, range)), wall, outlines);
+    // The rest colour where rest is higher, the movie colour where the movie is higher.
     differenceView.setNetworkColors(
-      keys.map((key: string) => {
-        // Fuller where rest is higher, fainter where the movie is higher.
-        return level(key, value(key, 'rest') - value(key, 'movie'));
-      }),
+      paint((key) => level(value(key, 'rest') - value(key, 'movie'), REST, MOVIE, differenceRange)),
       wall,
+      outlines,
     );
     // The colour scales under the brains.
     scales.forEach((scale) => {
-      scale.querySelector<HTMLElement>('i')!.style.background = intensityBar();
+      const isDifference = scale.dataset.couplingScale === 'difference';
+      const end = isDifference ? differenceRange : range;
+      const [below, above] = isDifference ? [MOVIE, REST] : [BELOW, ABOVE];
+      scale.querySelector<HTMLElement>('i')!.style.background =
+        `linear-gradient(90deg, ${css(below)}, ${css(faint)}, ${css(above)})`;
       const [a, b] = scale.querySelectorAll<HTMLElement>('b');
-      a.textContent = plain(lo);
-      b.textContent = plain(hi);
+      a.textContent = plain(-end);
+      b.textContent = (isDifference ? '+' : '') + plain(end);
     });
 
     bars.innerHTML = '';
@@ -156,6 +171,7 @@ export async function createCouplingBrain(root: HTMLElement, globalLabel: string
           : '';
         const row = document.createElement('div');
         row.className = 'coupling-row';
+        if (network.key !== 'Global') row.dataset.key = network.key;
         row.innerHTML = `<span class="coupling-name${network.key === 'Global' ? ' coupling-name--global' : ''}"><i style="background:${NETWORK_COLORS[network.key] ?? 'var(--text)'}"></i>${network.name}</span>
           <span class="coupling-track">
             <span class="coupling-zero" style="left:${at(0)}%"></span>
@@ -164,7 +180,23 @@ export async function createCouplingBrain(root: HTMLElement, globalLabel: string
           <span class="coupling-value"><span style="color:${css(REST)}">${plain(rest)}</span> <span style="color:${css(MOVIE)}">${plain(movie)}</span> <small>${signed(rest - movie)}</small></span>`;
         bars.append(row);
       });
+    // The axis under the bars.
+    const axis = document.createElement('div');
+    axis.className = 'coupling-row coupling-axis';
+    axis.innerHTML = `<span></span><span class="coupling-track">${[-0.5, 0, 0.5, 1]
+      .map((tick) => `<span class="coupling-tick" style="left:${at(tick)}%">${String(tick).replace("-", "−")}</span>`)
+      .join('')}</span><span></span>`;
+    bars.append(axis);
   };
+
+  // Pointing at a network's row shows where that network is.
+  const point = (event: Event) => {
+    const key = (event.target as HTMLElement).closest<HTMLElement>('.coupling-row')?.dataset.key ?? null;
+    if (event.type === 'pointerleave' ? !focus : key === focus) return;
+    focus = event.type === 'pointerleave' ? null : key;
+    render();
+  };
+  (['pointermove', 'pointerdown', 'pointerleave'] as const).forEach((type) => bars.addEventListener(type, point));
 
   const showPerson = (index: number) => {
     person = (index + people.count) % people.count;

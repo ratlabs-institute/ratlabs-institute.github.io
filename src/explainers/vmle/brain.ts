@@ -16,7 +16,8 @@ import { activityColor, animateWhileVisible, isDark, loadBinary, loadJson, reduc
 
 export interface BrainView {
   /** Set the colour of every network (index into brain.json's networks) and the medial wall. */
-  setNetworkColors(colors: number[][], wall: number[]): void;
+  /** One colour per network; with outlines, each network's border is drawn in its outline colour. */
+  setNetworkColors(colors: number[][], wall: number[], outlines?: number[][]): void;
   /** Colour every vertex from its position (x right, y up, z front) and network (-1 for the medial wall). */
   setVertexColors(paint: (x: number, y: number, z: number, network: number, out: Float32Array, offset: number) => void): void;
   onFrame(callback: (time: number) => void): void;
@@ -75,6 +76,8 @@ interface Hemisphere {
   shape: BufferGeometry;
   positions: Float32Array;
   networks: Int8Array;
+  /** How much each vertex belongs to its network's border, from 0 (inside) to 1 (on it). */
+  borders: Float32Array;
 }
 
 let mesh: Promise<Hemisphere[]> | undefined;
@@ -96,7 +99,28 @@ function loadMesh(): Promise<Hemisphere[]> {
       shape.setAttribute('position', new BufferAttribute(positions, 3));
       shape.setIndex(new BufferAttribute(new Uint16Array(faces), 1));
       shape.computeVertexNormals();
-      return { shape, positions, networks: new Int8Array(buffer, hemisphere.network_offset, hemisphere.vertices) };
+      const networks = new Int8Array(buffer, hemisphere.network_offset, hemisphere.vertices);
+      // A vertex is on a border when one of its triangles reaches into another network.
+      const onBorder = new Uint8Array(hemisphere.vertices);
+      for (let f = 0; f < faces.length; f += 3) {
+        const [a, b, c] = [faces[f], faces[f + 1], faces[f + 2]];
+        if (networks[a] === networks[b] && networks[b] === networks[c]) continue;
+        onBorder[a] = onBorder[b] = onBorder[c] = 1;
+      }
+      // Averaged with the neighbouring vertices, so the border is even and fades inwards.
+      const borders = new Float32Array(hemisphere.vertices);
+      const count = new Uint16Array(hemisphere.vertices);
+      for (let f = 0; f < faces.length; f += 3) {
+        for (let i = 0; i < 3; i++) {
+          const v = faces[f + i];
+          borders[v] += onBorder[faces[f + ((i + 1) % 3)]] + onBorder[faces[f + ((i + 2) % 3)]];
+          count[v] += 2;
+        }
+      }
+      for (let v = 0; v < borders.length; v++) {
+        borders[v] = Math.min(1, ((onBorder[v] + borders[v] / (count[v] || 1)) / 2) * 1.6);
+      }
+      return { shape, positions, networks, borders };
     }),
   );
   return mesh;
@@ -121,7 +145,7 @@ export async function createBrainView(canvas: HTMLCanvasElement, options: BrainO
   scene.add(brain);
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0 });
   // The shape is shared; the colours are this brain's own.
-  const hemispheres = (await loadMesh()).map(({ shape, positions, networks }) => {
+  const hemispheres = (await loadMesh()).map(({ shape, positions, networks, borders }) => {
     const colors = new Float32Array(networks.length * 3).fill(0.8);
     const attribute = new BufferAttribute(colors, 3);
     const geometry = new BufferGeometry();
@@ -130,7 +154,7 @@ export async function createBrainView(canvas: HTMLCanvasElement, options: BrainO
     geometry.setIndex(shape.getIndex());
     geometry.setAttribute('color', attribute);
     brain.add(new Mesh(geometry, material));
-    return { positions, networks, colors, attribute };
+    return { positions, networks, borders, colors, attribute };
   });
 
   // The left hemisphere from the side (front to the left), slightly from above. It sways
@@ -175,14 +199,14 @@ export async function createBrainView(canvas: HTMLCanvasElement, options: BrainO
   });
 
   return {
-    setNetworkColors(colors, wall) {
+    setNetworkColors(colors, wall, outlines) {
       for (const hemisphere of hemispheres) {
-        const { networks, colors: out } = hemisphere;
+        const { networks, borders, colors: out } = hemisphere;
         for (let v = 0; v < networks.length; v++) {
-          const color = networks[v] >= 0 ? colors[networks[v]] : wall;
-          out[v * 3] = color[0];
-          out[v * 3 + 1] = color[1];
-          out[v * 3 + 2] = color[2];
+          const color = networks[v] < 0 ? wall : colors[networks[v]];
+          const edge = outlines && networks[v] >= 0 ? outlines[networks[v]] : color;
+          const mix = borders[v];
+          for (let i = 0; i < 3; i++) out[v * 3 + i] = color[i] + (edge[i] - color[i]) * mix;
         }
         hemisphere.attribute.needsUpdate = true;
       }
