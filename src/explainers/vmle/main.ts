@@ -148,8 +148,6 @@ export async function initVmleExplainer() {
   if (kappa) {
     createKappaExplorer(kappa, {
       mode: text.mode,
-      found: text.found,
-      notFound: text.notFound,
       order: (n: number) => (n === 1 ? text.orderOne : text.order).replace('{n}', String(n)),
       captions: text.kappaCaptions,
       orderShort: text.orderShort,

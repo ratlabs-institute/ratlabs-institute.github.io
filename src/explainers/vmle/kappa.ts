@@ -19,8 +19,6 @@ import {
 
 interface Text {
   mode: string;
-  found: string;
-  notFound: string;
   order: (n: number) => string;
   orderShort: string;
   captions: string[];
