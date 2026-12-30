@@ -19,8 +19,8 @@ interface Props {
 const { language, page, title, description, alternateLanguageUrl } = Astro.props;
 
 const defaultDescriptions: Record<Language, string> = {
-  en: 'RatLabs Institute, the research division of the RatLabs group.',
-  no: 'RatLabs Institute, forskningsavdelingen i RatLabs-gruppen.',
+  en: 'RatLabs Institute, the research and development division of RatLabs.',
+  no: 'RatLabs Institute, forsknings- og utviklingsavdelingen i RatLabs.',
 };
 const pageDescription = description ?? defaultDescriptions[language];
 const pageUrl = new URL(Astro.url.pathname, Astro.site);

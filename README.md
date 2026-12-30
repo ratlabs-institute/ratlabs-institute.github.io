@@ -1,6 +1,6 @@
 # RatLabs Institute
 
-The website of RatLabs Institute, the research division of the RatLabs group, in English and Norwegian, built with [Astro](https://astro.build).
+The website of RatLabs Institute, the research and development division of RatLabs, in English and Norwegian, built with [Astro](https://astro.build).
 It is published at [ratlabs-institute.github.io](https://ratlabs-institute.github.io).
 
 ## Run locally
