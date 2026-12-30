@@ -1,3 +1,7 @@
+---
+const previewImage = new URL('/images/og-image.jpg', Astro.site);
+---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -5,6 +9,15 @@
     <meta name="viewport" content="width=device-width" />
     <title>RatLabs Institute</title>
     <meta name="description" content="RatLabs Institute, the research and development division of RatLabs." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RatLabs Institute" />
+    <meta property="og:title" content="RatLabs Institute" />
+    <meta property="og:description" content="RatLabs Institute, the research and development division of RatLabs." />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:image" content={previewImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <script is:inline>
