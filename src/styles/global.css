@@ -269,6 +269,27 @@ main {
   line-height: 0.95;
 }
 
+/* How text breaks into lines, the same on every page.
+   Titles and the short texts around them break into lines of about the same length,
+   so a line is never followed by one word alone.
+   Running text fills its lines, and only keeps a single word from being left on the last one. */
+h1,
+h2,
+h3,
+h4,
+p,
+li,
+figcaption,
+blockquote {
+  text-wrap: balance;
+}
+
+.prose :is(p, li),
+.post-body :is(p, li),
+.project-body :is(p, li) {
+  text-wrap: pretty;
+}
+
 ::selection {
   color: var(--background);
   background: var(--text);
